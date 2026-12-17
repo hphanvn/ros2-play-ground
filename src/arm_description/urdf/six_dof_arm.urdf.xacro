@@ -4,6 +4,9 @@
   <!-- Set use_gazebo:=true to bind gz_ros2_control physics + wrist RGB camera sensor -->
   <xacro:arg name="use_gazebo" default="false"/>
   <xacro:property name="use_gazebo" value="$(arg use_gazebo)"/>
+  <!-- Visual-only workcell stage for non-Gazebo RViz2 mode -->
+  <xacro:arg name="show_workcell" default="true"/>
+  <xacro:property name="show_workcell" value="$(arg show_workcell)"/>
 
   <!-- Inertial helpers for stable Gazebo Harmonic dynamics -->
   <xacro:macro name="cylinder_inertial" params="mass radius length *origin">
@@ -62,12 +65,21 @@
   <!-- Base link -->
   <link name="base_link">
     <visual>
-      <origin xyz="0 0 0.06" rpy="0 0 0"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
       <geometry>
-        <cylinder radius="0.08" length="0.12"/>
+        <mesh filename="package://arm_description/meshes/arm/base_link.dae"/>
       </geometry>
-      <material name="dark_grey"/>
     </visual>
+    <xacro:unless value="${use_gazebo}">
+      <xacro:if value="${show_workcell}">
+        <visual name="rviz_workcell_stage">
+          <origin xyz="0 0 0" rpy="0 0 0"/>
+          <geometry>
+            <mesh filename="package://arm_description/meshes/env/rviz_workcell_stage.dae"/>
+          </geometry>
+        </visual>
+      </xacro:if>
+    </xacro:unless>
     <collision>
       <origin xyz="0 0 0.06" rpy="0 0 0"/>
       <geometry>
@@ -84,11 +96,10 @@
   <!-- Link 1 (yaw) -->
   <link name="link1">
     <visual>
-      <origin xyz="0 0 0.05" rpy="0 0 0"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
       <geometry>
-        <cylinder radius="0.055" length="0.10"/>
+        <mesh filename="package://arm_description/meshes/arm/link1.dae"/>
       </geometry>
-      <material name="cobalt_blue"/>
     </visual>
     <collision>
       <origin xyz="0 0 0.05" rpy="0 0 0"/>
@@ -113,11 +124,10 @@
   <!-- Link 2 (upper arm) -->
   <link name="link2">
     <visual>
-      <origin xyz="0 0 0.175" rpy="0 0 0"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
       <geometry>
-        <box size="0.06 0.06 0.35"/>
+        <mesh filename="package://arm_description/meshes/arm/link2.dae"/>
       </geometry>
-      <material name="silver"/>
     </visual>
     <collision>
       <origin xyz="0 0 0.175" rpy="0 0 0"/>
@@ -142,11 +152,10 @@
   <!-- Link 3 (forearm) -->
   <link name="link3">
     <visual>
-      <origin xyz="0.10 0 0" rpy="0 1.5707963 0"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
       <geometry>
-        <cylinder radius="0.042" length="0.20"/>
+        <mesh filename="package://arm_description/meshes/arm/link3.dae"/>
       </geometry>
-      <material name="cobalt_blue"/>
     </visual>
     <collision>
       <origin xyz="0.10 0 0" rpy="0 1.5707963 0"/>
@@ -171,11 +180,10 @@
   <!-- Link 4 (forearm roll) -->
   <link name="link4">
     <visual>
-      <origin xyz="0.075 0 0" rpy="0 1.5707963 0"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
       <geometry>
-        <cylinder radius="0.036" length="0.15"/>
+        <mesh filename="package://arm_description/meshes/arm/link4.dae"/>
       </geometry>
-      <material name="silver"/>
     </visual>
     <collision>
       <origin xyz="0.075 0 0" rpy="0 1.5707963 0"/>
@@ -200,11 +208,10 @@
   <!-- Link 5 (wrist pitch) -->
   <link name="link5">
     <visual>
-      <origin xyz="0.05 0 0" rpy="0 1.5707963 0"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
       <geometry>
-        <cylinder radius="0.032" length="0.10"/>
+        <mesh filename="package://arm_description/meshes/arm/link5.dae"/>
       </geometry>
-      <material name="cobalt_blue"/>
     </visual>
     <collision>
       <origin xyz="0.05 0 0" rpy="0 1.5707963 0"/>
@@ -229,11 +236,10 @@
   <!-- Link 6 (wrist roll) -->
   <link name="link6">
     <visual>
-      <origin xyz="0.04 0 0" rpy="0 1.5707963 0"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
       <geometry>
-        <cylinder radius="0.028" length="0.08"/>
+        <mesh filename="package://arm_description/meshes/arm/link6.dae"/>
       </geometry>
-      <material name="silver"/>
     </visual>
     <collision>
       <origin xyz="0.04 0 0" rpy="0 1.5707963 0"/>
@@ -260,9 +266,8 @@
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0"/>
       <geometry>
-        <box size="0.03 0.06 0.03"/>
+        <mesh filename="package://arm_description/meshes/arm/ee_link.dae"/>
       </geometry>
-      <material name="amber"/>
     </visual>
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0"/>
@@ -286,9 +291,8 @@
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0"/>
       <geometry>
-        <box size="0.025 0.04 0.025"/>
+        <mesh filename="package://arm_description/meshes/arm/wrist_cam_link.dae"/>
       </geometry>
-      <material name="teal"/>
     </visual>
     <collision>
       <origin xyz="0 0 0" rpy="0 0 0"/>

@@ -1,0 +1,55 @@
+name: Deploy ros2-play-ground on Edge Host
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-ros2-playground-edge
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.repository == 'hphanvn/ros2-play-ground' && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, ros2-play-ground-prod]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Sync workspace to edge app directory
+        run: |
+          mkdir -p "$HOME/apps/ros2-play-ground"
+          rsync -a --delete --exclude='.git' --exclude='build' --exclude='install' --exclude='log' ./ "$HOME/apps/ros2-play-ground/"
+
+      - name: Build Docker image with noVNC + RViz2
+        run: |
+          cd "$HOME/apps/ros2-play-ground"
+          docker compose -p ros2-play-ground -f docker/docker-compose.prod.yml build
+
+      - name: Build ROS 2 workspace
+        run: |
+          cd "$HOME/apps/ros2-play-ground"
+          docker compose -p ros2-play-ground -f docker/docker-compose.prod.yml run --rm \
+            --entrypoint /usr/local/bin/entrypoint.sh ros2-playground-24x7 \
+            bash -c "colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=RelWithDebInfo --no-warn-unused-cli"
+
+      - name: Start or recreate 24/7 container
+        run: |
+          cd "$HOME/apps/ros2-play-ground"
+          docker compose -p ros2-play-ground -f docker/docker-compose.prod.yml up -d --force-recreate
+
+      - name: Verify noVNC and container health
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:6080/vnc.html >/dev/null 2>&1; then
+              echo "noVNC is up on :6080"
+              break
+            fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:6080/vnc.html >/dev/null
+          test "$(docker inspect -f '{{.State.Running}}' ros2-playground-24x7)" = "true"

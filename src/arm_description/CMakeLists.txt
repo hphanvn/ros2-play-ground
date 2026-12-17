@@ -7,7 +7,11 @@ install(DIRECTORY
   urdf
   rviz
   worlds
+  meshes
+  materials
   DESTINATION share/${PROJECT_NAME}
 )
+
+ament_environment_hooks("${CMAKE_CURRENT_SOURCE_DIR}/env-hooks/arm_description.dsv.in")
 
 ament_package()

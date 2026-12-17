@@ -1,0 +1,97 @@
+<?xml version='1.0' encoding='utf-8'?>
+<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1">
+  <asset>
+    <unit name="meter" meter="1" />
+    <up_axis>Z_UP</up_axis>
+  </asset>
+  <library_effects>
+    <effect id="lab_wall_mat_eff">
+      <profile_COMMON>
+        <technique sid="common">
+          <phong>
+            <emission>
+              <color>0.0000 0.0000 0.0000 1.0000</color>
+            </emission>
+            <ambient>
+              <color>0.0600 0.0700 0.0900 1.0000</color>
+            </ambient>
+            <diffuse>
+              <color>0.1200 0.1400 0.1800 1.0000</color>
+            </diffuse>
+            <specular>
+              <color>0.1400 0.1600 0.2000 1.0000</color>
+            </specular>
+            <shininess>
+              <float>16.0</float>
+            </shininess>
+          </phong>
+        </technique>
+      </profile_COMMON>
+    </effect>
+  </library_effects>
+  <library_materials>
+    <material id="lab_wall_mat" name="lab_wall_mat">
+      <instance_effect url="#lab_wall_mat_eff" />
+    </material>
+  </library_materials>
+  <library_geometries>
+    <geometry id="lab_wall_panel" name="lab_wall_panel">
+      <mesh>
+        <source id="lab_wall_panel-pos">
+          <float_array id="lab_wall_panel-pos-array" count="108">-0.04000 -2.50000 3.00000 0.04000 -2.50000 3.00000 0.04000 2.50000 3.00000 -0.04000 -2.50000 3.00000 0.04000 2.50000 3.00000 -0.04000 2.50000 3.00000 -0.04000 2.50000 0.00000 0.04000 2.50000 0.00000 0.04000 -2.50000 0.00000 -0.04000 2.50000 0.00000 0.04000 -2.50000 0.00000 -0.04000 -2.50000 0.00000 0.04000 -2.50000 0.00000 0.04000 2.50000 0.00000 0.04000 2.50000 3.00000 0.04000 -2.50000 0.00000 0.04000 2.50000 3.00000 0.04000 -2.50000 3.00000 -0.04000 2.50000 0.00000 -0.04000 -2.50000 0.00000 -0.04000 -2.50000 3.00000 -0.04000 2.50000 0.00000 -0.04000 -2.50000 3.00000 -0.04000 2.50000 3.00000 0.04000 2.50000 0.00000 -0.04000 2.50000 0.00000 -0.04000 2.50000 3.00000 0.04000 2.50000 0.00000 -0.04000 2.50000 3.00000 0.04000 2.50000 3.00000 -0.04000 -2.50000 0.00000 0.04000 -2.50000 0.00000 0.04000 -2.50000 3.00000 -0.04000 -2.50000 0.00000 0.04000 -2.50000 3.00000 -0.04000 -2.50000 3.00000</float_array>
+          <technique_common>
+            <accessor source="#lab_wall_panel-pos-array" count="36" stride="3">
+              <param name="X" type="float" />
+              <param name="Y" type="float" />
+              <param name="Z" type="float" />
+            </accessor>
+          </technique_common>
+        </source>
+        <source id="lab_wall_panel-nrm">
+          <float_array id="lab_wall_panel-nrm-array" count="108">0.00000 0.00000 1.00000 0.00000 0.00000 1.00000 0.00000 0.00000 1.00000 0.00000 0.00000 1.00000 0.00000 0.00000 1.00000 0.00000 0.00000 1.00000 0.00000 0.00000 -1.00000 0.00000 0.00000 -1.00000 0.00000 0.00000 -1.00000 0.00000 0.00000 -1.00000 0.00000 0.00000 -1.00000 0.00000 0.00000 -1.00000 1.00000 0.00000 0.00000 1.00000 0.00000 0.00000 1.00000 0.00000 0.00000 1.00000 0.00000 0.00000 1.00000 0.00000 0.00000 1.00000 0.00000 0.00000 -1.00000 0.00000 0.00000 -1.00000 0.00000 0.00000 -1.00000 0.00000 0.00000 -1.00000 0.00000 0.00000 -1.00000 0.00000 0.00000 -1.00000 0.00000 0.00000 0.00000 1.00000 0.00000 0.00000 1.00000 0.00000 0.00000 1.00000 0.00000 0.00000 1.00000 -0.00000 0.00000 1.00000 -0.00000 0.00000 1.00000 -0.00000 0.00000 -1.00000 0.00000 0.00000 -1.00000 0.00000 0.00000 -1.00000 0.00000 0.00000 -1.00000 0.00000 0.00000 -1.00000 0.00000 0.00000 -1.00000 0.00000</float_array>
+          <technique_common>
+            <accessor source="#lab_wall_panel-nrm-array" count="36" stride="3">
+              <param name="X" type="float" />
+              <param name="Y" type="float" />
+              <param name="Z" type="float" />
+            </accessor>
+          </technique_common>
+        </source>
+        <source id="lab_wall_panel-uv">
+          <float_array id="lab_wall_panel-uv-array" count="74">0.00000 0.00000 0.00000 0.00000 4.00000 0.00000 4.00000 2.00000 0.00000 0.00000 4.00000 2.00000 0.00000 2.00000 0.00000 0.00000 4.00000 0.00000 4.00000 2.00000 0.00000 0.00000 4.00000 2.00000 0.00000 2.00000 0.00000 0.00000 4.00000 0.00000 4.00000 2.00000 0.00000 0.00000 4.00000 2.00000 0.00000 2.00000 0.00000 0.00000 4.00000 0.00000 4.00000 2.00000 0.00000 0.00000 4.00000 2.00000 0.00000 2.00000 0.00000 0.00000 4.00000 0.00000 4.00000 2.00000 0.00000 0.00000 4.00000 2.00000 0.00000 2.00000 0.00000 0.00000 4.00000 0.00000 4.00000 2.00000 0.00000 0.00000 4.00000 2.00000 0.00000 2.00000</float_array>
+          <technique_common>
+            <accessor source="#lab_wall_panel-uv-array" count="37" stride="2">
+              <param name="S" type="float" />
+              <param name="T" type="float" />
+            </accessor>
+          </technique_common>
+        </source>
+        <vertices id="lab_wall_panel-vtx">
+          <input semantic="POSITION" source="#lab_wall_panel-pos" />
+        </vertices>
+        <triangles material="lab_wall_mat" count="12">
+          <input semantic="VERTEX" source="#lab_wall_panel-vtx" offset="0" />
+          <input semantic="NORMAL" source="#lab_wall_panel-nrm" offset="1" />
+          <input semantic="TEXCOORD" source="#lab_wall_panel-uv" offset="2" set="0" />
+          <p>0 0 1 1 1 2 2 2 3 3 3 4 4 4 5 5 5 6 6 6 7 7 7 8 8 8 9 9 9 10 10 10 11 11 11 12 12 12 13 13 13 14 14 14 15 15 15 16 16 16 17 17 17 18 18 18 19 19 19 20 20 20 21 21 21 22 22 22 23 23 23 24 24 24 25 25 25 26 26 26 27 27 27 28 28 28 29 29 29 30 30 30 31 31 31 32 32 32 33 33 33 34 34 34 35 35 35 36</p>
+        </triangles>
+      </mesh>
+    </geometry>
+  </library_geometries>
+  <library_visual_scenes>
+    <visual_scene id="Scene" name="Scene">
+      <node id="lab_wall_panel" name="lab_wall_panel">
+        <instance_geometry url="#lab_wall_panel">
+          <bind_material>
+            <technique_common>
+              <instance_material symbol="lab_wall_mat" target="#lab_wall_mat" />
+            </technique_common>
+          </bind_material>
+        </instance_geometry>
+      </node>
+    </visual_scene>
+  </library_visual_scenes>
+  <scene>
+    <instance_visual_scene url="#Scene" />
+  </scene>
+</COLLADA>

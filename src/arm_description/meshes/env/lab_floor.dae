@@ -1,0 +1,97 @@
+<?xml version='1.0' encoding='utf-8'?>
+<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1">
+  <asset>
+    <unit name="meter" meter="1" />
+    <up_axis>Z_UP</up_axis>
+  </asset>
+  <library_effects>
+    <effect id="lab_floor_mat_eff">
+      <profile_COMMON>
+        <technique sid="common">
+          <phong>
+            <emission>
+              <color>0.0000 0.0000 0.0000 1.0000</color>
+            </emission>
+            <ambient>
+              <color>0.0800 0.0900 0.1100 1.0000</color>
+            </ambient>
+            <diffuse>
+              <color>0.1600 0.1800 0.2200 1.0000</color>
+            </diffuse>
+            <specular>
+              <color>0.2000 0.2200 0.2600 1.0000</color>
+            </specular>
+            <shininess>
+              <float>24.0</float>
+            </shininess>
+          </phong>
+        </technique>
+      </profile_COMMON>
+    </effect>
+  </library_effects>
+  <library_materials>
+    <material id="lab_floor_mat" name="lab_floor_mat">
+      <instance_effect url="#lab_floor_mat_eff" />
+    </material>
+  </library_materials>
+  <library_geometries>
+    <geometry id="lab_floor" name="lab_floor">
+      <mesh>
+        <source id="lab_floor-pos">
+          <float_array id="lab_floor-pos-array" count="18">-10.00000 -10.00000 0.00000 10.00000 -10.00000 0.00000 10.00000 10.00000 0.00000 -10.00000 -10.00000 0.00000 10.00000 10.00000 0.00000 -10.00000 10.00000 0.00000</float_array>
+          <technique_common>
+            <accessor source="#lab_floor-pos-array" count="6" stride="3">
+              <param name="X" type="float" />
+              <param name="Y" type="float" />
+              <param name="Z" type="float" />
+            </accessor>
+          </technique_common>
+        </source>
+        <source id="lab_floor-nrm">
+          <float_array id="lab_floor-nrm-array" count="18">0.00000 0.00000 1.00000 0.00000 0.00000 1.00000 0.00000 0.00000 1.00000 0.00000 0.00000 1.00000 0.00000 0.00000 1.00000 0.00000 0.00000 1.00000</float_array>
+          <technique_common>
+            <accessor source="#lab_floor-nrm-array" count="6" stride="3">
+              <param name="X" type="float" />
+              <param name="Y" type="float" />
+              <param name="Z" type="float" />
+            </accessor>
+          </technique_common>
+        </source>
+        <source id="lab_floor-uv">
+          <float_array id="lab_floor-uv-array" count="14">0.00000 0.00000 0.00000 0.00000 20.00000 0.00000 20.00000 20.00000 0.00000 0.00000 20.00000 20.00000 0.00000 20.00000</float_array>
+          <technique_common>
+            <accessor source="#lab_floor-uv-array" count="7" stride="2">
+              <param name="S" type="float" />
+              <param name="T" type="float" />
+            </accessor>
+          </technique_common>
+        </source>
+        <vertices id="lab_floor-vtx">
+          <input semantic="POSITION" source="#lab_floor-pos" />
+        </vertices>
+        <triangles material="lab_floor_mat" count="2">
+          <input semantic="VERTEX" source="#lab_floor-vtx" offset="0" />
+          <input semantic="NORMAL" source="#lab_floor-nrm" offset="1" />
+          <input semantic="TEXCOORD" source="#lab_floor-uv" offset="2" set="0" />
+          <p>0 0 1 1 1 2 2 2 3 3 3 4 4 4 5 5 5 6</p>
+        </triangles>
+      </mesh>
+    </geometry>
+  </library_geometries>
+  <library_visual_scenes>
+    <visual_scene id="Scene" name="Scene">
+      <node id="lab_floor" name="lab_floor">
+        <instance_geometry url="#lab_floor">
+          <bind_material>
+            <technique_common>
+              <instance_material symbol="lab_floor_mat" target="#lab_floor_mat" />
+            </technique_common>
+          </bind_material>
+        </instance_geometry>
+      </node>
+    </visual_scene>
+  </library_visual_scenes>
+  <scene>
+    <instance_visual_scene url="#Scene" />
+  </scene>
+</COLLADA>

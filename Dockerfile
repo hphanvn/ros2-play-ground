@@ -44,7 +44,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ros-jazzy-ros-gz-bridge \
     ros-jazzy-gz-ros2-control \
     xvfb \
-    && rm -rf /var/lib/apt/lists/*
+    x11vnc \
+    novnc \
+    websockify \
+    && rm -rf /var/lib/apt/lists/* \
+    && printf '<!DOCTYPE html><html><head><meta http-equiv="refresh" content="0; url=vnc.html?autoconnect=1&resize=scale"></head><body></body></html>\n' > /usr/share/novnc/index.html
 
 # Create non-root user matching host UID/GID (handles Ubuntu 24.04 default UID 1000 'ubuntu' user)
 ARG USERNAME=ros
@@ -68,9 +72,11 @@ RUN set -eux; \
     echo "${USERNAME} ALL=(ALL) NOPASSWD:ALL" > "/etc/sudoers.d/${USERNAME}"; \
     chmod 0440 "/etc/sudoers.d/${USERNAME}"
 
-# Install entrypoint and strip any Windows CRLF defensively
+# Install entrypoint and noVNC runner, stripping any Windows CRLF defensively
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
-RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh && chmod +x /usr/local/bin/entrypoint.sh
+COPY docker/run_external_sdk_novnc.sh /usr/local/bin/run_external_sdk_novnc.sh
+RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh /usr/local/bin/run_external_sdk_novnc.sh \
+    && chmod +x /usr/local/bin/entrypoint.sh /usr/local/bin/run_external_sdk_novnc.sh
 
 # Auto-source ROS 2 Jazzy and workspace overlay in interactive shells
 RUN echo "source /opt/ros/jazzy/setup.bash" >> "/home/${USERNAME}/.bashrc" && \

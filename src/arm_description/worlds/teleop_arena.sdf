@@ -14,27 +14,139 @@
     </plugin>
 
     <scene>
-      <ambient>0.45 0.48 0.52 1.0</ambient>
-      <background>0.12 0.14 0.18 1.0</background>
+      <ambient>0.34 0.38 0.44 1.0</ambient>
+      <background>0.055 0.070 0.095 1.0</background>
       <shadows>true</shadows>
+      <grid>false</grid>
     </scene>
 
-    <light type="directional" name="studio_sun">
+    <gui fullscreen="0">
+      <plugin filename="MinimalScene" name="3D View">
+        <gz-gui>
+          <title>3D View</title>
+          <property type="bool" key="showTitleBar">false</property>
+          <property type="string" key="state">docked</property>
+        </gz-gui>
+        <engine>ogre2</engine>
+        <scene>scene</scene>
+        <ambient_light>0.34 0.38 0.44</ambient_light>
+        <background_color>0.055 0.070 0.095</background_color>
+        <camera_pose>1.65 -1.45 1.72 0 0.36 2.38</camera_pose>
+      </plugin>
+      <plugin filename="EntityContextMenuPlugin" name="Entity context menu">
+        <gz-gui>
+          <property key="state" type="string">floating</property>
+          <property key="width" type="double">5</property>
+          <property key="height" type="double">5</property>
+          <property key="showTitleBar" type="bool">false</property>
+        </gz-gui>
+      </plugin>
+      <plugin filename="GzSceneManager" name="Scene Manager">
+        <gz-gui>
+          <property key="resizable" type="bool">false</property>
+          <property key="width" type="double">5</property>
+          <property key="height" type="double">5</property>
+          <property key="state" type="string">floating</property>
+          <property key="showTitleBar" type="bool">false</property>
+        </gz-gui>
+      </plugin>
+      <plugin filename="InteractiveViewControl" name="Interactive view control">
+        <gz-gui>
+          <property key="resizable" type="bool">false</property>
+          <property key="width" type="double">5</property>
+          <property key="height" type="double">5</property>
+          <property key="state" type="string">floating</property>
+          <property key="showTitleBar" type="bool">false</property>
+        </gz-gui>
+      </plugin>
+      <plugin filename="CameraTracking" name="Camera Tracking">
+        <gz-gui>
+          <property key="resizable" type="bool">false</property>
+          <property key="width" type="double">5</property>
+          <property key="height" type="double">5</property>
+          <property key="state" type="string">floating</property>
+          <property key="showTitleBar" type="bool">false</property>
+        </gz-gui>
+      </plugin>
+      <plugin filename="WorldControl" name="World control">
+        <gz-gui>
+          <title>World control</title>
+          <property type="bool" key="showTitleBar">false</property>
+          <property type="bool" key="resizable">false</property>
+          <property type="double" key="height">72</property>
+          <property type="double" key="z">1</property>
+          <property type="string" key="state">floating</property>
+          <anchors target="3D View">
+            <line own="left" target="left"/>
+            <line own="bottom" target="bottom"/>
+          </anchors>
+        </gz-gui>
+        <play_pause>true</play_pause>
+        <step>true</step>
+        <start_paused>false</start_paused>
+      </plugin>
+      <plugin filename="WorldStats" name="World stats">
+        <gz-gui>
+          <title>World stats</title>
+          <property type="bool" key="showTitleBar">false</property>
+          <property type="bool" key="resizable">false</property>
+          <property type="double" key="height">110</property>
+          <property type="double" key="width">290</property>
+          <property type="double" key="z">1</property>
+          <property type="string" key="state">floating</property>
+          <anchors target="3D View">
+            <line own="right" target="right"/>
+            <line own="bottom" target="bottom"/>
+          </anchors>
+        </gz-gui>
+        <sim_time>true</sim_time>
+        <real_time>true</real_time>
+        <real_time_factor>true</real_time_factor>
+        <iterations>true</iterations>
+      </plugin>
+      <plugin filename="ComponentInspector" name="Component inspector">
+        <gz-gui>
+          <property type="string" key="state">docked_collapsed</property>
+        </gz-gui>
+      </plugin>
+      <plugin filename="EntityTree" name="Entity tree">
+        <gz-gui>
+          <property type="string" key="state">docked_collapsed</property>
+        </gz-gui>
+      </plugin>
+    </gui>
+
+    <!-- 3-Point Hardware-Friendly Studio Lighting (single shadow caster) -->
+    <light type="directional" name="studio_key">
       <cast_shadows>true</cast_shadows>
-      <pose>2.0 -1.5 4.0 0 0 0</pose>
-      <diffuse>0.95 0.95 0.92 1</diffuse>
-      <specular>0.35 0.35 0.35 1</specular>
-      <direction>-0.4 0.3 -0.85</direction>
+      <pose>2.2 -1.6 3.8 0 0 0</pose>
+      <diffuse>1.0 0.96 0.90 1</diffuse>
+      <specular>0.55 0.52 0.48 1</specular>
+      <direction>-0.45 0.35 -0.82</direction>
     </light>
 
-    <light type="point" name="fill_light">
+    <light type="directional" name="studio_rim">
       <cast_shadows>false</cast_shadows>
-      <pose>-1.2 1.5 2.4 0 0 0</pose>
-      <diffuse>0.45 0.50 0.60 1</diffuse>
-      <specular>0.1 0.1 0.1 1</specular>
+      <pose>-2.0 2.0 2.8 0 0 0</pose>
+      <diffuse>0.38 0.54 0.78 1</diffuse>
+      <specular>0.35 0.48 0.70 1</specular>
+      <direction>0.65 -0.55 -0.52</direction>
     </light>
 
-    <!-- Ground Plane -->
+    <light type="point" name="workcell_fill">
+      <cast_shadows>false</cast_shadows>
+      <pose>0.55 -0.65 2.15 0 0 0</pose>
+      <diffuse>0.42 0.44 0.48 1</diffuse>
+      <specular>0.12 0.12 0.14 1</specular>
+      <attenuation>
+        <range>6.0</range>
+        <constant>0.4</constant>
+        <linear>0.12</linear>
+        <quadratic>0.03</quadratic>
+      </attenuation>
+    </light>
+
+    <!-- Ground Plane (PBR tiled robotics lab floor) -->
     <model name="ground_plane">
       <static>true</static>
       <link name="link">
@@ -48,14 +160,49 @@
         </collision>
         <visual name="visual">
           <geometry>
-            <plane>
-              <normal>0 0 1</normal>
-              <size>20 20</size>
-            </plane>
+            <mesh>
+              <uri>package://arm_description/meshes/env/lab_floor.dae</uri>
+            </mesh>
           </geometry>
           <material>
             <ambient>0.18 0.20 0.24 1</ambient>
-            <diffuse>0.22 0.25 0.30 1</diffuse>
+            <diffuse>0.26 0.29 0.34 1</diffuse>
+            <specular>0.18 0.20 0.24 1</specular>
+            <pbr>
+              <metal>
+                <albedo_map>package://arm_description/materials/textures/lab_floor_albedo.png</albedo_map>
+                <normal_map>package://arm_description/materials/textures/lab_floor_normal.png</normal_map>
+                <roughness_map>package://arm_description/materials/textures/lab_floor_roughness.png</roughness_map>
+                <metalness>0.15</metalness>
+                <roughness>0.55</roughness>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Floor Safety Perimeter Marking -->
+    <model name="safety_perimeter">
+      <static>true</static>
+      <pose>0 0 0 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry>
+            <mesh>
+              <uri>package://arm_description/meshes/env/safety_perimeter.dae</uri>
+            </mesh>
+          </geometry>
+          <material>
+            <ambient>0.25 0.22 0.14 1</ambient>
+            <diffuse>0.75 0.65 0.45 1</diffuse>
+            <pbr>
+              <metal>
+                <albedo_map>package://arm_description/materials/textures/hazard_stripe_albedo.png</albedo_map>
+                <metalness>0.05</metalness>
+                <roughness>0.65</roughness>
+              </metal>
+            </pbr>
           </material>
         </visual>
       </link>
@@ -76,16 +223,10 @@
         </collision>
         <visual name="visual">
           <geometry>
-            <cylinder>
-              <radius>0.16</radius>
-              <length>0.78</length>
-            </cylinder>
+            <mesh>
+              <uri>package://arm_description/meshes/env/pedestal.dae</uri>
+            </mesh>
           </geometry>
-          <material>
-            <ambient>0.20 0.22 0.25 1</ambient>
-            <diffuse>0.26 0.28 0.32 1</diffuse>
-            <specular>0.2 0.2 0.2 1</specular>
-          </material>
         </visual>
       </link>
     </model>
@@ -102,16 +243,112 @@
             </box>
           </geometry>
         </collision>
-        <visual name="visual">
+        <visual name="frame_visual">
           <geometry>
-            <box>
-              <size>0.65 0.90 0.78</size>
-            </box>
+            <mesh>
+              <uri>package://arm_description/meshes/env/workbench_frame.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name="top_visual">
+          <geometry>
+            <mesh>
+              <uri>package://arm_description/meshes/env/workbench_top.dae</uri>
+            </mesh>
           </geometry>
           <material>
-            <ambient>0.30 0.33 0.38 1</ambient>
-            <diffuse>0.42 0.46 0.52 1</diffuse>
-            <specular>0.2 0.2 0.2 1</specular>
+            <ambient>0.26 0.28 0.32 1</ambient>
+            <diffuse>0.46 0.49 0.54 1</diffuse>
+            <specular>0.55 0.58 0.62 1</specular>
+            <pbr>
+              <metal>
+                <albedo_map>package://arm_description/materials/textures/optical_table_albedo.png</albedo_map>
+                <normal_map>package://arm_description/materials/textures/optical_table_normal.png</normal_map>
+                <roughness_map>package://arm_description/materials/textures/optical_table_roughness.png</roughness_map>
+                <metalness>0.62</metalness>
+                <roughness>0.34</roughness>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Tabletop Parts Tray (static visual prop) -->
+    <model name="table_parts_tray">
+      <static>true</static>
+      <pose>0.83 -0.33 0.78 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry>
+            <mesh>
+              <uri>package://arm_description/meshes/env/parts_tray.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Architectural Lab Backdrop Walls (visual-only studio framing) -->
+    <model name="studio_backdrop">
+      <static>true</static>
+      <link name="link">
+        <visual name="wall_back">
+          <pose>2.30 0.0 0.0 0 0 0</pose>
+          <geometry>
+            <mesh>
+              <uri>package://arm_description/meshes/env/lab_wall_panel.dae</uri>
+            </mesh>
+          </geometry>
+          <material>
+            <ambient>0.12 0.14 0.18 1</ambient>
+            <diffuse>0.22 0.25 0.30 1</diffuse>
+            <pbr>
+              <metal>
+                <albedo_map>package://arm_description/materials/textures/lab_wall_albedo.png</albedo_map>
+                <normal_map>package://arm_description/materials/textures/lab_wall_normal.png</normal_map>
+                <metalness>0.20</metalness>
+                <roughness>0.70</roughness>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <visual name="wall_side">
+          <pose>0.0 2.25 0.0 0 0 1.5707963</pose>
+          <geometry>
+            <mesh>
+              <uri>package://arm_description/meshes/env/lab_wall_panel.dae</uri>
+            </mesh>
+          </geometry>
+          <material>
+            <ambient>0.12 0.14 0.18 1</ambient>
+            <diffuse>0.22 0.25 0.30 1</diffuse>
+            <pbr>
+              <metal>
+                <albedo_map>package://arm_description/materials/textures/lab_wall_albedo.png</albedo_map>
+                <normal_map>package://arm_description/materials/textures/lab_wall_normal.png</normal_map>
+                <metalness>0.20</metalness>
+                <roughness>0.70</roughness>
+              </metal>
+            </pbr>
+          </material>
+        </visual>
+        <visual name="accent_strip_1">
+          <pose>2.25 -0.95 1.45 0 0 0</pose>
+          <geometry><box><size>0.02 0.03 2.30</size></box></geometry>
+          <material>
+            <ambient>0.1 0.7 0.9 1</ambient>
+            <diffuse>0.1 0.8 1.0 1</diffuse>
+            <emissive>0.12 0.75 0.92 1</emissive>
+          </material>
+        </visual>
+        <visual name="accent_strip_2">
+          <pose>2.25 0.95 1.45 0 0 0</pose>
+          <geometry><box><size>0.02 0.03 2.30</size></box></geometry>
+          <material>
+            <ambient>0.1 0.7 0.9 1</ambient>
+            <diffuse>0.1 0.8 1.0 1</diffuse>
+            <emissive>0.12 0.75 0.92 1</emissive>
           </material>
         </visual>
       </link>
@@ -131,11 +368,11 @@
           <geometry><box><size>0.07 0.07 0.07</size></box></geometry>
         </collision>
         <visual name="visual">
-          <geometry><box><size>0.07 0.07 0.07</size></box></geometry>
-          <material>
-            <ambient>0.85 0.18 0.18 1</ambient>
-            <diffuse>0.92 0.22 0.22 1</diffuse>
-          </material>
+          <geometry>
+            <mesh>
+              <uri>package://arm_description/meshes/env/target_cube_red.dae</uri>
+            </mesh>
+          </geometry>
         </visual>
       </link>
     </model>
@@ -153,11 +390,11 @@
           <geometry><cylinder><radius>0.035</radius><length>0.09</length></cylinder></geometry>
         </collision>
         <visual name="visual">
-          <geometry><cylinder><radius>0.035</radius><length>0.09</length></cylinder></geometry>
-          <material>
-            <ambient>0.15 0.72 0.32 1</ambient>
-            <diffuse>0.18 0.82 0.38 1</diffuse>
-          </material>
+          <geometry>
+            <mesh>
+              <uri>package://arm_description/meshes/env/target_canister_green.dae</uri>
+            </mesh>
+          </geometry>
         </visual>
       </link>
     </model>
@@ -175,11 +412,11 @@
           <geometry><box><size>0.065 0.065 0.065</size></box></geometry>
         </collision>
         <visual name="visual">
-          <geometry><box><size>0.065 0.065 0.065</size></box></geometry>
-          <material>
-            <ambient>0.16 0.45 0.88 1</ambient>
-            <diffuse>0.20 0.55 0.96 1</diffuse>
-          </material>
+          <geometry>
+            <mesh>
+              <uri>package://arm_description/meshes/env/target_cube_blue.dae</uri>
+            </mesh>
+          </geometry>
         </visual>
       </link>
     </model>
@@ -189,11 +426,11 @@
       <pose>0.46 -0.02 0.785 0 0 0</pose>
       <link name="link">
         <visual name="visual">
-          <geometry><cylinder><radius>0.08</radius><length>0.01</length></cylinder></geometry>
-          <material>
-            <ambient>0.90 0.55 0.12 1</ambient>
-            <diffuse>0.95 0.62 0.16 1</diffuse>
-          </material>
+          <geometry>
+            <mesh>
+              <uri>package://arm_description/meshes/env/target_pad_amber.dae</uri>
+            </mesh>
+          </geometry>
         </visual>
       </link>
     </model>

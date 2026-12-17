@@ -1,0 +1,34 @@
+services:
+  ros2-playground-24x7:
+    image: ros2_teleop_playground:jazzy
+    build:
+      context: ..
+      dockerfile: Dockerfile
+      args:
+        USERNAME: ros
+        USER_UID: ${USER_UID:-1000}
+        USER_GID: ${USER_GID:-1000}
+    container_name: ros2-playground-24x7
+    restart: unless-stopped
+    network_mode: host
+    ipc: host
+    cap_add:
+      - SYS_NICE
+    ulimits:
+      rtprio: 99
+      memlock: -1
+    environment:
+      ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-42}
+      RMW_IMPLEMENTATION: ${RMW_IMPLEMENTATION:-rmw_fastrtps_cpp}
+      LIBGL_ALWAYS_SOFTWARE: "1"
+      QT_X11_NO_MITSHM: "1"
+    volumes:
+      - ..:/ros2_ws
+    working_dir: /ros2_ws
+    entrypoint: ["/usr/local/bin/run_external_sdk_novnc.sh"]
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:6080/vnc.html', timeout=2)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 25s
