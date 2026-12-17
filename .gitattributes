@@ -1,0 +1,22 @@
+# Enforce LF line endings for cross-platform Windows/WSL2/Linux compatibility
+* text=auto eol=lf
+
+*.sh eol=lf
+Makefile eol=lf
+Dockerfile eol=lf
+*.yml eol=lf
+*.yaml eol=lf
+*.json eol=lf
+*.xml eol=lf
+*.txt eol=lf
+*.py eol=lf
+*.cpp eol=lf
+*.hpp eol=lf
+*.h eol=lf
+*.msg eol=lf
+*.srv eol=lf
+*.action eol=lf
+*.xacro eol=lf
+*.urdf eol=lf
+*.rviz eol=lf
+*.md eol=lf

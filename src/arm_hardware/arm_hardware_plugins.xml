@@ -1,0 +1,7 @@
+<library path="arm_hardware">
+  <class name="arm_hardware/SixDofArmHardware"
+         type="arm_hardware::SixDofArmHardware"
+         base_class_type="hardware_interface::SystemInterface">
+    <description>Simulated 6-DoF robotic arm hardware interface plugin.</description>
+  </class>
+</library>

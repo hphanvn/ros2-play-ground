@@ -1,0 +1,15 @@
+safety_controller:
+  ros__parameters:
+    max_linear_vel: 0.30
+    max_angular_vel: 1.00
+    max_linear_accel: 1.50
+    max_angular_accel: 4.00
+    workspace_min_x: 0.15
+    workspace_max_x: 0.75
+    workspace_min_y: -0.45
+    workspace_max_y: 0.45
+    workspace_min_z: 0.05
+    workspace_max_z: 0.85
+    watchdog_timeout_ms: 250
+    cautious_scale: 0.50
+    qos_reliability: "best_effort"

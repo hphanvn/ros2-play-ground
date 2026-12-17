@@ -1,0 +1,15 @@
+# Action to smoothly interpolate the 6-DoF arm back to its home joint configuration.
+
+# Goal: target duration in seconds (0 or negative uses the node default)
+float32 duration_sec
+---
+# Result
+bool success
+string message
+float64 final_max_joint_error_rad
+float32 elapsed_sec
+---
+# Feedback: streamed at control rate while homing is active
+float64 max_joint_error_rad
+float64[6] joint_errors_rad
+float32 progress_ratio

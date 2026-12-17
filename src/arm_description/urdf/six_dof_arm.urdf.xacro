@@ -1,0 +1,229 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="six_dof_arm">
+
+  <!-- Material definitions for crisp RViz2 visualization -->
+  <material name="dark_grey">
+    <color rgba="0.22 0.24 0.27 1.0"/>
+  </material>
+  <material name="cobalt_blue">
+    <color rgba="0.16 0.42 0.78 1.0"/>
+  </material>
+  <material name="silver">
+    <color rgba="0.72 0.75 0.78 1.0"/>
+  </material>
+  <material name="amber">
+    <color rgba="0.90 0.55 0.12 1.0"/>
+  </material>
+  <material name="teal">
+    <color rgba="0.10 0.65 0.62 1.0"/>
+  </material>
+
+  <!-- Base link -->
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 0.06" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.08" length="0.12"/>
+      </geometry>
+      <material name="dark_grey"/>
+    </visual>
+  </link>
+
+  <!-- Link 1 (yaw) -->
+  <link name="link1">
+    <visual>
+      <origin xyz="0 0 0.05" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.055" length="0.10"/>
+      </geometry>
+      <material name="cobalt_blue"/>
+    </visual>
+  </link>
+
+  <joint name="joint1" type="revolute">
+    <parent link="base_link"/>
+    <child link="link1"/>
+    <origin xyz="0 0 0.12" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-2.8" upper="2.8" effort="100.0" velocity="2.0"/>
+  </joint>
+
+  <!-- Link 2 (upper arm) -->
+  <link name="link2">
+    <visual>
+      <origin xyz="0 0 0.175" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.06 0.06 0.35"/>
+      </geometry>
+      <material name="silver"/>
+    </visual>
+  </link>
+
+  <joint name="joint2" type="revolute">
+    <parent link="link1"/>
+    <child link="link2"/>
+    <origin xyz="0 0 0.10" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-1.57" upper="1.57" effort="100.0" velocity="2.0"/>
+  </joint>
+
+  <!-- Link 3 (forearm) -->
+  <link name="link3">
+    <visual>
+      <origin xyz="0.10 0 0" rpy="0 1.5707963 0"/>
+      <geometry>
+        <cylinder radius="0.042" length="0.20"/>
+      </geometry>
+      <material name="cobalt_blue"/>
+    </visual>
+  </link>
+
+  <joint name="joint3" type="revolute">
+    <parent link="link2"/>
+    <child link="link3"/>
+    <origin xyz="0 0 0.35" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.2" upper="2.2" effort="80.0" velocity="2.5"/>
+  </joint>
+
+  <!-- Link 4 (forearm roll) -->
+  <link name="link4">
+    <visual>
+      <origin xyz="0.075 0 0" rpy="0 1.5707963 0"/>
+      <geometry>
+        <cylinder radius="0.036" length="0.15"/>
+      </geometry>
+      <material name="silver"/>
+    </visual>
+  </link>
+
+  <joint name="joint4" type="revolute">
+    <parent link="link3"/>
+    <child link="link4"/>
+    <origin xyz="0.20 0 0" rpy="0 0 0"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-2.8" upper="2.8" effort="50.0" velocity="3.0"/>
+  </joint>
+
+  <!-- Link 5 (wrist pitch) -->
+  <link name="link5">
+    <visual>
+      <origin xyz="0.05 0 0" rpy="0 1.5707963 0"/>
+      <geometry>
+        <cylinder radius="0.032" length="0.10"/>
+      </geometry>
+      <material name="cobalt_blue"/>
+    </visual>
+  </link>
+
+  <joint name="joint5" type="revolute">
+    <parent link="link4"/>
+    <child link="link5"/>
+    <origin xyz="0.15 0 0" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="-2.0" upper="2.0" effort="40.0" velocity="3.0"/>
+  </joint>
+
+  <!-- Link 6 (wrist roll) -->
+  <link name="link6">
+    <visual>
+      <origin xyz="0.04 0 0" rpy="0 1.5707963 0"/>
+      <geometry>
+        <cylinder radius="0.028" length="0.08"/>
+      </geometry>
+      <material name="silver"/>
+    </visual>
+  </link>
+
+  <joint name="joint6" type="revolute">
+    <parent link="link5"/>
+    <child link="link6"/>
+    <origin xyz="0.10 0 0" rpy="0 0 0"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-3.14" upper="3.14" effort="30.0" velocity="3.5"/>
+  </joint>
+
+  <!-- End-effector frame -->
+  <link name="ee_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.03 0.06 0.03"/>
+      </geometry>
+      <material name="amber"/>
+    </visual>
+  </link>
+
+  <joint name="ee_fixed_joint" type="fixed">
+    <parent link="link6"/>
+    <child link="ee_link"/>
+    <origin xyz="0.08 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Wrist camera optical/mount frame -->
+  <link name="wrist_cam_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.025 0.04 0.025"/>
+      </geometry>
+      <material name="teal"/>
+    </visual>
+  </link>
+
+  <joint name="wrist_cam_joint" type="fixed">
+    <parent link="link6"/>
+    <child link="wrist_cam_link"/>
+    <origin xyz="0.04 0.0 0.05" rpy="0 0.3 0"/>
+  </joint>
+
+  <!-- ros2_control hardware abstraction plugin binding -->
+  <ros2_control name="SixDofArmSystem" type="system">
+    <hardware>
+      <plugin>arm_hardware/SixDofArmHardware</plugin>
+    </hardware>
+    <joint name="joint1">
+      <command_interface name="position"/>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="joint2">
+      <command_interface name="position"/>
+      <state_interface name="position">
+        <param name="initial_value">0.25</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="joint3">
+      <command_interface name="position"/>
+      <state_interface name="position">
+        <param name="initial_value">-0.35</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="joint4">
+      <command_interface name="position"/>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="joint5">
+      <command_interface name="position"/>
+      <state_interface name="position">
+        <param name="initial_value">0.55</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="joint6">
+      <command_interface name="position"/>
+      <state_interface name="position">
+        <param name="initial_value">0.0</param>
+      </state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+  </ros2_control>
+
+</robot>

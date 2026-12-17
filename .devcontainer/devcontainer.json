@@ -1,0 +1,24 @@
+{
+  "name": "ROS 2 Jazzy Teleop Playground",
+  "dockerComposeFile": [
+    "../docker-compose.yml"
+  ],
+  "service": "ros2",
+  "workspaceFolder": "/ros2_ws",
+  "remoteUser": "ros",
+  "postCreateCommand": "git config --global --add safe.directory /ros2_ws",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-vscode.cpptools",
+        "ms-vscode.cmake-tools",
+        "ms-python.python",
+        "redhat.vscode-xml"
+      ],
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "bash",
+        "C_Cpp.default.compileCommands": "/ros2_ws/build/compile_commands.json"
+      }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+# Service to configure teleop clutch, e-stop reset, safety profile, and QoS mode.
+
+uint8 MODE_UNCHANGED=0
+uint8 MODE_NORMAL=1
+uint8 MODE_CAUTIOUS=2
+
+uint8 QOS_UNCHANGED=0
+uint8 QOS_BEST_EFFORT=1
+uint8 QOS_RELIABLE=2
+
+# Request
+bool set_clutch
+bool clutch_enabled
+bool reset_estop
+uint8 safety_mode
+uint8 qos_mode
+---
+# Response
+bool success
+string message
+bool clutch_active
+bool estop_active
+uint8 active_safety_mode
+uint8 active_qos_mode
