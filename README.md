@@ -12,7 +12,7 @@
 [![Docker](https://img.shields.io/badge/Docker-Headless%20%2B%20X11%20%2F%20WSLg-2496ED?style=flat-square&logo=docker&logoColor=white)](Dockerfile)
 [![Build](https://img.shields.io/badge/colcon%20build--Wall%20--Wextra-0%20warnings-brightgreen?style=flat-square)](#verification--test-suite)
 [![Tests](https://img.shields.io/badge/tests-34%2F34%20passing-brightgreen?style=flat-square)](#verification--test-suite)
-[![License](https://img.shields.io/badge/License-Apache--2.0-blue?style=flat-square)](src/teleop_msgs/package.xml)
+[![License](https://img.shields.io/badge/License-Apache--2.0-blue?style=flat-square)](LICENSE)
 
 *Built for C/C++ embedded and control engineers who want to master ROS 2 internals—from DDS QoS and Lifecycle state machines to `ros2_control`, lock-free 1 kHz real-time loops, intra-process zero-copy composition, MCAP capture, and full **3D Gazebo Harmonic physics & wrist-camera simulation**.*
 

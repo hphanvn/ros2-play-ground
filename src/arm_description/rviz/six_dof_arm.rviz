@@ -73,6 +73,47 @@ Visualization Manager:
         Reliability Policy: Reliable
         Value: /wrist_cam/image_raw
       Value: true
+    - Class: rviz_default_plugins/Marker
+      Enabled: true
+      Name: External Workspace Bounds
+      Namespaces: {}
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /external_teleop/workspace_bounds
+      Value: true
+    - Class: rviz_default_plugins/Pose
+      Alpha: 1
+      Axes Length: 0.15
+      Axes Radius: 0.012
+      Color: 255; 85; 0
+      Enabled: true
+      Head Length: 0.04
+      Head Radius: 0.02
+      Name: External Target Pose
+      Shaft Length: 0.12
+      Shaft Radius: 0.008
+      Shape: Axes
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /external_teleop/target_pose
+      Value: true
+    - Class: rviz_default_plugins/Marker
+      Enabled: true
+      Name: External Status Text
+      Namespaces: {}
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /external_teleop/status_text
+      Value: true
   Enabled: true
   Global Options:
     Background Color: 40; 44; 52

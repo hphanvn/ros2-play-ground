@@ -7,11 +7,12 @@ from launch import LaunchDescription
 from launch.actions import (
     DeclareLaunchArgument,
     EmitEvent,
+    GroupAction,
     IncludeLaunchDescription,
     OpaqueFunction,
     RegisterEventHandler,
 )
-from launch.conditions import IfCondition
+from launch.conditions import IfCondition, UnlessCondition
 from launch.events import matches_action
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import Command, LaunchConfiguration
@@ -50,6 +51,7 @@ def generate_launch_description() -> LaunchDescription:
     safety_params = os.path.join(bringup_dir, 'config', 'safety_params.yaml')
 
     rviz = LaunchConfiguration('rviz')
+    enable_external_sdk = LaunchConfiguration('enable_external_sdk')
     robot_description = ParameterValue(
         Command(['xacro ', xacro_file, ' use_gazebo:=true']),
         value_type=str,
@@ -90,6 +92,7 @@ def generate_launch_description() -> LaunchDescription:
     return LaunchDescription([
         DeclareLaunchArgument('gui', default_value='false'),
         DeclareLaunchArgument('rviz', default_value='false'),
+        DeclareLaunchArgument('enable_external_sdk', default_value='false'),
         OpaqueFunction(function=_launch_gz_sim),
         Node(
             package='robot_state_publisher',
@@ -137,43 +140,56 @@ def generate_launch_description() -> LaunchDescription:
             ],
             output='screen',
         ),
-        Node(
-            package='teleop_tools',
-            executable='teleop_operator',
-            name='teleop_operator',
-            output='screen',
-            parameters=[{
-                'mode': 'sine',
-                'publish_rate_hz': 50.0,
-                'use_sim_time': True,
-            }],
+        GroupAction(
+            condition=UnlessCondition(enable_external_sdk),
+            actions=[
+                Node(
+                    package='teleop_tools',
+                    executable='teleop_operator',
+                    name='teleop_operator',
+                    output='screen',
+                    parameters=[{
+                        'mode': 'sine',
+                        'publish_rate_hz': 50.0,
+                        'use_sim_time': True,
+                    }],
+                ),
+                Node(
+                    package='teleop_tools',
+                    executable='network_fault_injector',
+                    name='network_fault_injector',
+                    output='screen',
+                    parameters=[{'enabled': False, 'use_sim_time': True}],
+                ),
+                safety_node,
+                activate_on_inactive,
+                configure_event,
+                Node(
+                    package='teleop_core',
+                    executable='cartesian_ik_node',
+                    name='cartesian_ik_node',
+                    output='screen',
+                    parameters=[{
+                        'damping_lambda': 0.05,
+                        'publish_joint_states': False,
+                        'publish_forward_cmd': True,
+                        'use_sim_time': True,
+                    }],
+                ),
+                Node(
+                    package='teleop_tools',
+                    executable='time_sync_logger',
+                    name='time_sync_logger',
+                    output='screen',
+                    parameters=[{'use_sim_time': True}],
+                ),
+            ],
         ),
         Node(
-            package='teleop_tools',
-            executable='network_fault_injector',
-            name='network_fault_injector',
-            output='screen',
-            parameters=[{'enabled': False, 'use_sim_time': True}],
-        ),
-        safety_node,
-        activate_on_inactive,
-        configure_event,
-        Node(
-            package='teleop_core',
-            executable='cartesian_ik_node',
-            name='cartesian_ik_node',
-            output='screen',
-            parameters=[{
-                'damping_lambda': 0.05,
-                'publish_joint_states': False,
-                'publish_forward_cmd': True,
-                'use_sim_time': True,
-            }],
-        ),
-        Node(
-            package='teleop_tools',
-            executable='time_sync_logger',
-            name='time_sync_logger',
+            package='external_sdk_bridge',
+            executable='external_sdk_bridge_node',
+            name='external_sdk_bridge',
+            condition=IfCondition(enable_external_sdk),
             output='screen',
             parameters=[{'use_sim_time': True}],
         ),

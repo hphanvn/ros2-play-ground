@@ -32,7 +32,7 @@ endef
 endif
 
 .DEFAULT_GOAL := help
-.PHONY: help build-img shell build test clean lab1 lab2 lab3 lab4 lab5 lab6 sim
+.PHONY: help build-img shell build test clean lab1 lab2 lab3 lab4 lab5 lab6 sim external-sdk
 
 help:
 	@echo "ros2_teleop_playground targets:"
@@ -43,6 +43,7 @@ help:
 	@echo "  make clean            Remove build/, install/, and log/"
 	@echo "  make lab1 .. lab6     Launch Lab 1 through Lab 6"
 	@echo "  make sim              Launch 3D Gazebo Harmonic physics + wrist camera simulation"
+	@echo "  make external-sdk     Launch standalone ros2_control + UDP external SDK bridge"
 	@echo ""
 	@echo "GUI flags (default is headless):"
 	@echo "  GUI=1                 Enable Ubuntu Linux X11 forwarding (run 'xhost +local:docker' first)"
@@ -84,3 +85,6 @@ lab6:
 
 sim:
 	$(call RUN_IN_WS,ros2 launch teleop_bringup sim_gazebo.launch.py gui:=$(LAUNCH_GUI) rviz:=$(LAUNCH_GUI))
+
+external-sdk:
+	$(call RUN_IN_WS,ros2 launch teleop_bringup external_sdk.launch.py gui:=$(LAUNCH_GUI))
