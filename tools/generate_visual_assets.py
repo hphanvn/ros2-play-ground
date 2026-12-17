@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Deterministic generator for lightweight game-level COLLADA (.dae) meshes and 512x512 PBR PNGs.
+"""Deterministic generator for lightweight game-level COLLADA (.dae) meshes and 256x256 PBR PNGs.
 
 Pure Python 3 + NumPy + stdlib (zlib/struct). Zero external dependencies.
 Outputs:
-  - src/arm_description/materials/textures/*.png  (512x512 tileable albedo/normal/roughness maps)
+  - src/arm_description/materials/textures/*.png  (256x256 tileable albedo/normal/roughness maps)
   - src/arm_description/meshes/arm/*.dae          (9 multi-material Z-up robot link meshes)
   - src/arm_description/meshes/env/*.dae          (workcell, studio, & target prop meshes)
 """
@@ -90,23 +90,23 @@ def height_to_normal(height: np.ndarray, strength: float = 2.5) -> np.ndarray:
 
 
 def generate_textures() -> List[Path]:
-    """Generate 512x512 tileable PBR textures for floor, optical table, backdrop wall, and hazard border."""
+    """Generate 256x256 tileable PBR textures for floor, optical table, backdrop wall, and hazard border."""
     rng = np.random.default_rng(42)
-    N = 512
+    N = 256
     yy, xx = np.mgrid[0:N, 0:N].astype(np.float32)
     written: List[Path] = []
 
     # 1. Lab Floor (1m x 1m tile divided into 2x2 sub-tiles with recessed seams + subtle crosshairs)
     noise = rng.normal(0.0, 1.0, (N, N)).astype(np.float32)
     smooth_noise = (noise + np.roll(noise, 1, 0) + np.roll(noise, 1, 1) + np.roll(noise, -1, 0)) * 0.25
-    tile = 256
+    tile = 128
     tx = np.minimum(xx % tile, tile - (xx % tile))
     ty = np.minimum(yy % tile, tile - (yy % tile))
-    seam = np.exp(-np.minimum(tx, ty) ** 2 / 4.5)
+    seam = np.exp(-np.minimum(tx, ty) ** 2 / 2.5)
     # Subtle corner technical markers
     mx = np.abs((xx % tile) - tile * 0.5)
     my = np.abs((yy % tile) - tile * 0.5)
-    cross = ((mx < 1.5) & (my < 10.0)) | ((my < 1.5) & (mx < 10.0))
+    cross = ((mx < 1.0) & (my < 6.0)) | ((my < 1.0) & (mx < 6.0))
     cross = cross.astype(np.float32) * 0.06
 
     base_floor = 0.19 + 0.015 * smooth_noise - 0.10 * seam + cross
@@ -124,12 +124,12 @@ def generate_textures() -> List[Path]:
     # 2. Optical Breadboard Table Top (brushed dark anodized aluminum + M6 hole grid)
     row_brush = rng.normal(0.0, 0.018, (N, 1)).astype(np.float32)
     fine_brush = rng.normal(0.0, 0.008, (N, N)).astype(np.float32)
-    grid = 32  # 16x16 grid of mounting holes across 512px
+    grid = 16  # 16x16 grid of mounting holes across 256px
     gx = (xx % grid) - grid * 0.5
     gy = (yy % grid) - grid * 0.5
     r = np.sqrt(gx * gx + gy * gy)
-    hole = np.clip(1.0 - (r - 2.6) / 1.4, 0.0, 1.0)
-    chamfer = np.exp(-((r - 4.2) ** 2) / 1.2) * 0.25
+    hole = np.clip(1.0 - (r - 1.4) / 0.8, 0.0, 1.0)
+    chamfer = np.exp(-((r - 2.2) ** 2) / 0.7) * 0.25
 
     base_opt = 0.26 + row_brush + fine_brush + 0.05 * chamfer - 0.21 * hole
     albedo_opt = np.stack([base_opt * 0.94, base_opt * 0.98, base_opt * 1.06], axis=-1)
@@ -144,9 +144,9 @@ def generate_textures() -> List[Path]:
     write_png(p, np.clip(rough_opt * 255.0, 0, 255).astype(np.uint8)); written.append(p)
 
     # 3. Architectural Lab Backdrop Wall (vertical acoustic slats + subtle horizontal panel seam)
-    slat_phase = (xx % 64.0) / 64.0
+    slat_phase = (xx % 32.0) / 32.0
     slat_groove = np.exp(-((slat_phase - 0.08) ** 2) / 0.0025) + np.exp(-((slat_phase - 0.92) ** 2) / 0.0025)
-    h_seam = np.exp(-(((yy % 256.0) - 2.0) ** 2) / 4.0)
+    h_seam = np.exp(-(((yy % 128.0) - 1.0) ** 2) / 2.0)
     wall_base = 0.14 + 0.008 * smooth_noise - 0.055 * slat_groove - 0.05 * h_seam
     albedo_wall = np.stack([wall_base * 0.88, wall_base * 0.96, wall_base * 1.12], axis=-1)
     height_wall = 0.6 - 0.35 * slat_groove - 0.3 * h_seam
@@ -157,8 +157,8 @@ def generate_textures() -> List[Path]:
     write_png(p, height_to_normal(height_wall, strength=2.4)); written.append(p)
 
     # 4. Hazard Safety Perimeter Strip (diagonal dark charcoal & muted industrial amber)
-    stripe = (((xx + yy) % 64.0) < 32.0).astype(np.float32)
-    edge_trim = ((yy < 20.0) | (yy > N - 20.0)).astype(np.float32)
+    stripe = (((xx + yy) % 32.0) < 16.0).astype(np.float32)
+    edge_trim = ((yy < 10.0) | (yy > N - 10.0)).astype(np.float32)
     r_c = 0.10 + 0.72 * stripe * (1.0 - edge_trim) + 0.02 * smooth_noise
     g_c = 0.11 + 0.40 * stripe * (1.0 - edge_trim) + 0.02 * smooth_noise
     b_c = 0.13 + 0.02 * (1.0 - stripe) + 0.02 * smooth_noise

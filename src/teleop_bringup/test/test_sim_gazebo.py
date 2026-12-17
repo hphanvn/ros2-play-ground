@@ -58,6 +58,8 @@ def generate_test_description():
             'joint_state_broadcaster',
             '--controller-manager', '/controller_manager',
             '--controller-manager-timeout', '45',
+            '--switch-timeout', '30',
+            '--service-call-timeout', '30',
         ],
     )
     spawner_fwd = Node(
@@ -67,6 +69,8 @@ def generate_test_description():
             'forward_position_controller',
             '--controller-manager', '/controller_manager',
             '--controller-manager-timeout', '45',
+            '--switch-timeout', '30',
+            '--service-call-timeout', '30',
         ],
     )
 
