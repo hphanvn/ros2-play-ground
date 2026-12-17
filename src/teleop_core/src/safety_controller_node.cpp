@@ -308,6 +308,9 @@ rcl_interfaces::msg::SetParametersResult SafetyControllerNode::on_parameters_cha
 void SafetyControllerNode::on_teleop_command(const teleop_msgs::msg::TeleopCommand::SharedPtr msg)
 {
   const int64_t now_ns = this->get_clock()->now().nanoseconds();
+  if (now_ns <= 0) {
+    return;
+  }
   CommandSample sample;
   sample.seq = msg->seq;
   sample.twist.linear = {
@@ -330,12 +333,16 @@ void SafetyControllerNode::on_control_timer()
 {
   const rclcpp::Time now = this->get_clock()->now();
   const int64_t now_ns = now.nanoseconds();
-  const double dt_sec = (last_control_ns_ > 0)
+  if (now_ns <= 0) {
+    return;
+  }
+  const double raw_dt_sec = (last_control_ns_ > 0)
     ? static_cast<double>(now_ns - last_control_ns_) * 1e-9
     : kControlPeriodSec;
+  const double dt_sec = std::clamp(raw_dt_sec, 0.0, 0.05);
 
   if (last_control_ns_ > 0) {
-    const double jitter_us = (dt_sec - kControlPeriodSec) * 1e6;
+    const double jitter_us = (raw_dt_sec - kControlPeriodSec) * 1e6;
     loop_jitter_.record(jitter_us);
   }
   last_control_ns_ = now_ns;

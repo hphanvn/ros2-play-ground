@@ -54,12 +54,20 @@ def generate_test_description():
     spawner_jsb = Node(
         package='controller_manager',
         executable='spawner',
-        arguments=['joint_state_broadcaster', '--controller-manager', '/controller_manager'],
+        arguments=[
+            'joint_state_broadcaster',
+            '--controller-manager', '/controller_manager',
+            '--controller-manager-timeout', '45',
+        ],
     )
     spawner_fwd = Node(
         package='controller_manager',
         executable='spawner',
-        arguments=['forward_position_controller', '--controller-manager', '/controller_manager'],
+        arguments=[
+            'forward_position_controller',
+            '--controller-manager', '/controller_manager',
+            '--controller-manager-timeout', '45',
+        ],
     )
 
     return LaunchDescription([

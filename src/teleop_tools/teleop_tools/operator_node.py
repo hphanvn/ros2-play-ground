@@ -132,6 +132,10 @@ class TeleopOperatorNode(Node):
     def _on_timer(self) -> None:
         now = self.get_clock().now()
         now_ns = now.nanoseconds
+        if now_ns <= 0:
+            return
+        if self._start_ns <= 0:
+            self._start_ns = now_ns
         elapsed_s = (now_ns - self._start_ns) * 1e-9
 
         self._seq += 1

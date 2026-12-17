@@ -120,13 +120,21 @@ def generate_launch_description() -> LaunchDescription:
         Node(
             package='controller_manager',
             executable='spawner',
-            arguments=['joint_state_broadcaster', '--controller-manager', '/controller_manager'],
+            arguments=[
+                'joint_state_broadcaster',
+                '--controller-manager', '/controller_manager',
+                '--controller-manager-timeout', '45',
+            ],
             output='screen',
         ),
         Node(
             package='controller_manager',
             executable='spawner',
-            arguments=['forward_position_controller', '--controller-manager', '/controller_manager'],
+            arguments=[
+                'forward_position_controller',
+                '--controller-manager', '/controller_manager',
+                '--controller-manager-timeout', '45',
+            ],
             output='screen',
         ),
         Node(

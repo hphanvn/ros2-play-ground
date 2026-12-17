@@ -74,9 +74,11 @@
         <cylinder radius="0.08" length="0.12"/>
       </geometry>
     </collision>
-    <xacro:cylinder_inertial mass="2.0" radius="0.08" length="0.12">
-      <origin xyz="0 0 0.06" rpy="0 0 0"/>
-    </xacro:cylinder_inertial>
+    <xacro:if value="${use_gazebo}">
+      <xacro:cylinder_inertial mass="2.0" radius="0.08" length="0.12">
+        <origin xyz="0 0 0.06" rpy="0 0 0"/>
+      </xacro:cylinder_inertial>
+    </xacro:if>
   </link>
 
   <!-- Link 1 (yaw) -->
@@ -373,8 +375,10 @@
         <update_rate>20</update_rate>
         <visualize>true</visualize>
         <topic>/wrist_cam/image_raw</topic>
+        <gz_frame_id>wrist_cam_link</gz_frame_id>
         <camera>
           <horizontal_fov>1.047</horizontal_fov>
+          <camera_info_topic>/wrist_cam/camera_info</camera_info_topic>
           <image>
             <width>640</width>
             <height>480</height>
@@ -387,16 +391,6 @@
         </camera>
       </sensor>
     </gazebo>
-
-    <gazebo reference="base_link"><material><ambient>0.22 0.24 0.27 1</ambient><diffuse>0.25 0.27 0.30 1</diffuse></material></gazebo>
-    <gazebo reference="link1"><material><ambient>0.16 0.42 0.78 1</ambient><diffuse>0.18 0.48 0.85 1</diffuse></material></gazebo>
-    <gazebo reference="link2"><material><ambient>0.72 0.75 0.78 1</ambient><diffuse>0.78 0.80 0.84 1</diffuse></material></gazebo>
-    <gazebo reference="link3"><material><ambient>0.16 0.42 0.78 1</ambient><diffuse>0.18 0.48 0.85 1</diffuse></material></gazebo>
-    <gazebo reference="link4"><material><ambient>0.72 0.75 0.78 1</ambient><diffuse>0.78 0.80 0.84 1</diffuse></material></gazebo>
-    <gazebo reference="link5"><material><ambient>0.16 0.42 0.78 1</ambient><diffuse>0.18 0.48 0.85 1</diffuse></material></gazebo>
-    <gazebo reference="link6"><material><ambient>0.72 0.75 0.78 1</ambient><diffuse>0.78 0.80 0.84 1</diffuse></material></gazebo>
-    <gazebo reference="ee_link"><material><ambient>0.90 0.55 0.12 1</ambient><diffuse>0.95 0.60 0.15 1</diffuse></material></gazebo>
-    <gazebo reference="wrist_cam_link"><material><ambient>0.10 0.65 0.62 1</ambient><diffuse>0.12 0.72 0.68 1</diffuse></material></gazebo>
   </xacro:if>
 
 </robot>
