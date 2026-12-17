@@ -38,6 +38,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ros-jazzy-rmw-cyclonedds-cpp \
     && rm -rf /var/lib/apt/lists/*
 
+# Install Gazebo Harmonic + gz_ros2_control for 3D physics & rendered camera simulation
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ros-jazzy-ros-gz-sim \
+    ros-jazzy-ros-gz-bridge \
+    ros-jazzy-gz-ros2-control \
+    xvfb \
+    && rm -rf /var/lib/apt/lists/*
+
 # Create non-root user matching host UID/GID (handles Ubuntu 24.04 default UID 1000 'ubuntu' user)
 ARG USERNAME=ros
 ARG USER_UID=1000

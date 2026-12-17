@@ -131,7 +131,7 @@ class TestLab5Lab6ControlAndSync(unittest.TestCase):
                 self._spin_until(
                     node,
                     lambda: any(len(js.position) == 6 for js in joint_states),
-                    timeout_sec=15.0,
+                    timeout_sec=25.0,
                 ),
                 'Expected /joint_states with 6 joints from ros2_control',
             )

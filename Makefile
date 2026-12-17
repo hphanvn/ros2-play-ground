@@ -32,7 +32,7 @@ endef
 endif
 
 .DEFAULT_GOAL := help
-.PHONY: help build-img shell build test clean lab1 lab2 lab3 lab4 lab5 lab6
+.PHONY: help build-img shell build test clean lab1 lab2 lab3 lab4 lab5 lab6 sim
 
 help:
 	@echo "ros2_teleop_playground targets:"
@@ -42,6 +42,7 @@ help:
 	@echo "  make test             Run colcon test and print verbose results"
 	@echo "  make clean            Remove build/, install/, and log/"
 	@echo "  make lab1 .. lab6     Launch Lab 1 through Lab 6"
+	@echo "  make sim              Launch 3D Gazebo Harmonic physics + wrist camera simulation"
 	@echo ""
 	@echo "GUI flags (default is headless):"
 	@echo "  GUI=1                 Enable Ubuntu Linux X11 forwarding (run 'xhost +local:docker' first)"
@@ -80,3 +81,6 @@ lab5:
 
 lab6:
 	$(call RUN_IN_WS,ros2 launch teleop_bringup lab6_full_stack.launch.py gui:=$(LAUNCH_GUI))
+
+sim:
+	$(call RUN_IN_WS,ros2 launch teleop_bringup sim_gazebo.launch.py gui:=$(LAUNCH_GUI) rviz:=$(LAUNCH_GUI))

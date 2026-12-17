@@ -1,6 +1,37 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="six_dof_arm">
 
+  <!-- Set use_gazebo:=true to bind gz_ros2_control physics + wrist RGB camera sensor -->
+  <xacro:arg name="use_gazebo" default="false"/>
+  <xacro:property name="use_gazebo" value="$(arg use_gazebo)"/>
+
+  <!-- Inertial helpers for stable Gazebo Harmonic dynamics -->
+  <xacro:macro name="cylinder_inertial" params="mass radius length *origin">
+    <inertial>
+      <xacro:insert_block name="origin"/>
+      <mass value="${mass}"/>
+      <inertia
+        ixx="${mass * (3 * radius * radius + length * length) / 12.0}"
+        ixy="0.0" ixz="0.0"
+        iyy="${mass * (3 * radius * radius + length * length) / 12.0}"
+        iyz="0.0"
+        izz="${0.5 * mass * radius * radius}"/>
+    </inertial>
+  </xacro:macro>
+
+  <xacro:macro name="box_inertial" params="mass x y z *origin">
+    <inertial>
+      <xacro:insert_block name="origin"/>
+      <mass value="${mass}"/>
+      <inertia
+        ixx="${mass * (y * y + z * z) / 12.0}"
+        ixy="0.0" ixz="0.0"
+        iyy="${mass * (x * x + z * z) / 12.0}"
+        iyz="0.0"
+        izz="${mass * (x * x + y * y) / 12.0}"/>
+    </inertial>
+  </xacro:macro>
+
   <!-- Material definitions for crisp RViz2 visualization -->
   <material name="dark_grey">
     <color rgba="0.22 0.24 0.27 1.0"/>
@@ -18,6 +49,16 @@
     <color rgba="0.10 0.65 0.62 1.0"/>
   </material>
 
+  <!-- Bolt base_link onto the 0.78 m pedestal when running in Gazebo physics -->
+  <xacro:if value="${use_gazebo}">
+    <link name="world"/>
+    <joint name="world_to_base" type="fixed">
+      <parent link="world"/>
+      <child link="base_link"/>
+      <origin xyz="0 0 0.78" rpy="0 0 0"/>
+    </joint>
+  </xacro:if>
+
   <!-- Base link -->
   <link name="base_link">
     <visual>
@@ -27,6 +68,15 @@
       </geometry>
       <material name="dark_grey"/>
     </visual>
+    <collision>
+      <origin xyz="0 0 0.06" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.08" length="0.12"/>
+      </geometry>
+    </collision>
+    <xacro:cylinder_inertial mass="2.0" radius="0.08" length="0.12">
+      <origin xyz="0 0 0.06" rpy="0 0 0"/>
+    </xacro:cylinder_inertial>
   </link>
 
   <!-- Link 1 (yaw) -->
@@ -38,6 +88,15 @@
       </geometry>
       <material name="cobalt_blue"/>
     </visual>
+    <collision>
+      <origin xyz="0 0 0.05" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.055" length="0.10"/>
+      </geometry>
+    </collision>
+    <xacro:cylinder_inertial mass="1.2" radius="0.055" length="0.10">
+      <origin xyz="0 0 0.05" rpy="0 0 0"/>
+    </xacro:cylinder_inertial>
   </link>
 
   <joint name="joint1" type="revolute">
@@ -46,6 +105,7 @@
     <origin xyz="0 0 0.12" rpy="0 0 0"/>
     <axis xyz="0 0 1"/>
     <limit lower="-2.8" upper="2.8" effort="100.0" velocity="2.0"/>
+    <dynamics damping="1.5" friction="0.1"/>
   </joint>
 
   <!-- Link 2 (upper arm) -->
@@ -57,6 +117,15 @@
       </geometry>
       <material name="silver"/>
     </visual>
+    <collision>
+      <origin xyz="0 0 0.175" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.06 0.06 0.35"/>
+      </geometry>
+    </collision>
+    <xacro:box_inertial mass="1.5" x="0.06" y="0.06" z="0.35">
+      <origin xyz="0 0 0.175" rpy="0 0 0"/>
+    </xacro:box_inertial>
   </link>
 
   <joint name="joint2" type="revolute">
@@ -65,6 +134,7 @@
     <origin xyz="0 0 0.10" rpy="0 0 0"/>
     <axis xyz="0 1 0"/>
     <limit lower="-1.57" upper="1.57" effort="100.0" velocity="2.0"/>
+    <dynamics damping="1.5" friction="0.1"/>
   </joint>
 
   <!-- Link 3 (forearm) -->
@@ -76,6 +146,15 @@
       </geometry>
       <material name="cobalt_blue"/>
     </visual>
+    <collision>
+      <origin xyz="0.10 0 0" rpy="0 1.5707963 0"/>
+      <geometry>
+        <cylinder radius="0.042" length="0.20"/>
+      </geometry>
+    </collision>
+    <xacro:cylinder_inertial mass="1.0" radius="0.042" length="0.20">
+      <origin xyz="0.10 0 0" rpy="0 1.5707963 0"/>
+    </xacro:cylinder_inertial>
   </link>
 
   <joint name="joint3" type="revolute">
@@ -84,6 +163,7 @@
     <origin xyz="0 0 0.35" rpy="0 0 0"/>
     <axis xyz="0 1 0"/>
     <limit lower="-2.2" upper="2.2" effort="80.0" velocity="2.5"/>
+    <dynamics damping="1.2" friction="0.1"/>
   </joint>
 
   <!-- Link 4 (forearm roll) -->
@@ -95,6 +175,15 @@
       </geometry>
       <material name="silver"/>
     </visual>
+    <collision>
+      <origin xyz="0.075 0 0" rpy="0 1.5707963 0"/>
+      <geometry>
+        <cylinder radius="0.036" length="0.15"/>
+      </geometry>
+    </collision>
+    <xacro:cylinder_inertial mass="0.6" radius="0.036" length="0.15">
+      <origin xyz="0.075 0 0" rpy="0 1.5707963 0"/>
+    </xacro:cylinder_inertial>
   </link>
 
   <joint name="joint4" type="revolute">
@@ -103,6 +192,7 @@
     <origin xyz="0.20 0 0" rpy="0 0 0"/>
     <axis xyz="1 0 0"/>
     <limit lower="-2.8" upper="2.8" effort="50.0" velocity="3.0"/>
+    <dynamics damping="0.8" friction="0.05"/>
   </joint>
 
   <!-- Link 5 (wrist pitch) -->
@@ -114,6 +204,15 @@
       </geometry>
       <material name="cobalt_blue"/>
     </visual>
+    <collision>
+      <origin xyz="0.05 0 0" rpy="0 1.5707963 0"/>
+      <geometry>
+        <cylinder radius="0.032" length="0.10"/>
+      </geometry>
+    </collision>
+    <xacro:cylinder_inertial mass="0.4" radius="0.032" length="0.10">
+      <origin xyz="0.05 0 0" rpy="0 1.5707963 0"/>
+    </xacro:cylinder_inertial>
   </link>
 
   <joint name="joint5" type="revolute">
@@ -122,6 +221,7 @@
     <origin xyz="0.15 0 0" rpy="0 0 0"/>
     <axis xyz="0 1 0"/>
     <limit lower="-2.0" upper="2.0" effort="40.0" velocity="3.0"/>
+    <dynamics damping="0.6" friction="0.05"/>
   </joint>
 
   <!-- Link 6 (wrist roll) -->
@@ -133,6 +233,15 @@
       </geometry>
       <material name="silver"/>
     </visual>
+    <collision>
+      <origin xyz="0.04 0 0" rpy="0 1.5707963 0"/>
+      <geometry>
+        <cylinder radius="0.028" length="0.08"/>
+      </geometry>
+    </collision>
+    <xacro:cylinder_inertial mass="0.3" radius="0.028" length="0.08">
+      <origin xyz="0.04 0 0" rpy="0 1.5707963 0"/>
+    </xacro:cylinder_inertial>
   </link>
 
   <joint name="joint6" type="revolute">
@@ -141,6 +250,7 @@
     <origin xyz="0.10 0 0" rpy="0 0 0"/>
     <axis xyz="1 0 0"/>
     <limit lower="-3.14" upper="3.14" effort="30.0" velocity="3.5"/>
+    <dynamics damping="0.4" friction="0.05"/>
   </joint>
 
   <!-- End-effector frame -->
@@ -152,6 +262,15 @@
       </geometry>
       <material name="amber"/>
     </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.03 0.06 0.03"/>
+      </geometry>
+    </collision>
+    <xacro:box_inertial mass="0.15" x="0.03" y="0.06" z="0.03">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </xacro:box_inertial>
   </link>
 
   <joint name="ee_fixed_joint" type="fixed">
@@ -169,6 +288,15 @@
       </geometry>
       <material name="teal"/>
     </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.025 0.04 0.025"/>
+      </geometry>
+    </collision>
+    <xacro:box_inertial mass="0.10" x="0.025" y="0.04" z="0.025">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </xacro:box_inertial>
   </link>
 
   <joint name="wrist_cam_joint" type="fixed">
@@ -180,7 +308,12 @@
   <!-- ros2_control hardware abstraction plugin binding -->
   <ros2_control name="SixDofArmSystem" type="system">
     <hardware>
-      <plugin>arm_hardware/SixDofArmHardware</plugin>
+      <xacro:if value="${use_gazebo}">
+        <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+      </xacro:if>
+      <xacro:unless value="${use_gazebo}">
+        <plugin>arm_hardware/SixDofArmHardware</plugin>
+      </xacro:unless>
     </hardware>
     <joint name="joint1">
       <command_interface name="position"/>
@@ -225,5 +358,45 @@
       <state_interface name="velocity"/>
     </joint>
   </ros2_control>
+
+  <!-- Gazebo Harmonic plugins & RGB wrist camera sensor -->
+  <xacro:if value="${use_gazebo}">
+    <gazebo>
+      <plugin filename="libgz_ros2_control-system.so" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+        <parameters>$(find arm_hardware)/config/arm_controllers.yaml</parameters>
+      </plugin>
+    </gazebo>
+
+    <gazebo reference="wrist_cam_link">
+      <sensor name="wrist_camera" type="camera">
+        <always_on>1</always_on>
+        <update_rate>20</update_rate>
+        <visualize>true</visualize>
+        <topic>/wrist_cam/image_raw</topic>
+        <camera>
+          <horizontal_fov>1.047</horizontal_fov>
+          <image>
+            <width>640</width>
+            <height>480</height>
+            <format>R8G8B8</format>
+          </image>
+          <clip>
+            <near>0.05</near>
+            <far>5.0</far>
+          </clip>
+        </camera>
+      </sensor>
+    </gazebo>
+
+    <gazebo reference="base_link"><material><ambient>0.22 0.24 0.27 1</ambient><diffuse>0.25 0.27 0.30 1</diffuse></material></gazebo>
+    <gazebo reference="link1"><material><ambient>0.16 0.42 0.78 1</ambient><diffuse>0.18 0.48 0.85 1</diffuse></material></gazebo>
+    <gazebo reference="link2"><material><ambient>0.72 0.75 0.78 1</ambient><diffuse>0.78 0.80 0.84 1</diffuse></material></gazebo>
+    <gazebo reference="link3"><material><ambient>0.16 0.42 0.78 1</ambient><diffuse>0.18 0.48 0.85 1</diffuse></material></gazebo>
+    <gazebo reference="link4"><material><ambient>0.72 0.75 0.78 1</ambient><diffuse>0.78 0.80 0.84 1</diffuse></material></gazebo>
+    <gazebo reference="link5"><material><ambient>0.16 0.42 0.78 1</ambient><diffuse>0.18 0.48 0.85 1</diffuse></material></gazebo>
+    <gazebo reference="link6"><material><ambient>0.72 0.75 0.78 1</ambient><diffuse>0.78 0.80 0.84 1</diffuse></material></gazebo>
+    <gazebo reference="ee_link"><material><ambient>0.90 0.55 0.12 1</ambient><diffuse>0.95 0.60 0.15 1</diffuse></material></gazebo>
+    <gazebo reference="wrist_cam_link"><material><ambient>0.10 0.65 0.62 1</ambient><diffuse>0.12 0.72 0.68 1</diffuse></material></gazebo>
+  </xacro:if>
 
 </robot>

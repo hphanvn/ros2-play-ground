@@ -335,3 +335,57 @@ ros2 topic echo /sync/skew_ms
    ros2 run teleop_tools mcap_inspector /tmp/teleop_episode --max-skew-ms 50.0
    ```
    `mcap_inspector` pairs every camera frame with its nearest joint state and reports `min`, `p50`, `p95`, and `max` alignment skew in milliseconds.
+
+---
+
+## Bonus Lab 7 — 3D Gazebo Harmonic Physics & Live Camera Simulation
+
+### Concept Overview
+While Labs 1–6 use a lightweight deterministic HAL so everything runs in seconds, `make sim` swaps the `ros2_control` hardware plugin to `gz_ros2_control/GazeboSimSystem` inside **Gazebo Harmonic**. The 6-DoF arm sits bolted onto a 0.78 m pedestal in `teleop_arena.sdf`, subject to real rigid-body inertia, gravity, and joint dynamics, while a simulated `640x480` RGB camera on `wrist_cam_link` renders the tabletop target blocks at 20 Hz into `/wrist_cam/image_raw` via `ros_gz_bridge`.
+
+```text
+teleop_operator -> safety_controller -> cartesian_ik_node
+                                               |
+                                               v /forward_position_controller/commands
++-------------------------------------------------------------------+
+| Gazebo Harmonic (teleop_arena.sdf + gz_ros2_control)              |
+|  - 6-DoF rigid-body physics + joint dynamics                      |
+|  - 640x480 RGB wrist camera sensor -> ros_gz_bridge               |
++-------------------------------------------------------------------+
+         | /joint_states                    | /wrist_cam/image_raw, /clock
+         +------------------> RViz2 <-------+
+                              (RobotModel + TF + Wrist Camera Image)
+```
+
+### Run Command
+```bash
+# Windows 11 WSL2 (WSLg) with Gazebo 3D GUI + RViz2:
+make sim WSLG=1
+
+# Ubuntu Linux (X11) with Gazebo 3D GUI + RViz2:
+make sim GUI=1
+
+# Headless physics server:
+make sim
+```
+
+### ROS 2 & Gazebo CLI Inspection Checklist
+In Terminal 2 (`make shell`):
+```bash
+ros2 control list_hardware_components
+ros2 control list_controllers
+ros2 topic hz /clock
+ros2 topic hz /wrist_cam/image_raw
+gz topic -l | grep wrist_cam
+```
+
+### "Break It & Fix It" Experiment
+1. **Capture a live 3D simulation episode to MCAP** (real Gazebo physics + rendered RGB frames):
+   ```bash
+   rm -rf /tmp/gazebo_episode
+   ros2 bag record -s mcap -o /tmp/gazebo_episode \
+     /wrist_cam/image_raw /joint_states /teleop/safe_cmd
+   # Press Ctrl+C after ~5 seconds
+   ros2 run teleop_tools mcap_inspector /tmp/gazebo_episode --max-skew-ms 50.0
+   ```
+2. **Test `use_sim_time` mismatch:** Launch a listener without `--ros-args -p use_sim_time:=true` (`ros2 topic delay /wrist_cam/image_raw`) vs with `use_sim_time:=true`—see how mixing wall-clock and `/clock` skews latency measurements.
