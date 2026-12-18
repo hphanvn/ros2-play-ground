@@ -78,6 +78,8 @@ This document specifies the decoupled UDP + ROS 2 interface exposed by this play
 | `/joint_states` | `sensor_msgs/msg/JointState` | `100 Hz` | Published by `joint_state_broadcaster` with `header.stamp` |
 | `/wrist_cam/image_raw` | `sensor_msgs/msg/Image` | `30 Hz` (sim) / `20 Hz` (Gazebo) | `640x480` `rgb8`, `frame_id: wrist_cam_link` |
 | `/wrist_cam/camera_info` | `sensor_msgs/msg/CameraInfo` | `30 Hz` (sim) / `20 Hz` (Gazebo) | Matching `header.stamp` and `frame_id: wrist_cam_link` |
+| `/ee_wrench` | `geometry_msgs/msg/WrenchStamped` | `50 Hz` (sim) / `100 Hz` (Gazebo) | Simulated or Gazebo F/T contact wrench in `ee_link` (also populates `tau[6]` via `/ee_contact/tau`) |
+| `/ee_contact/markers` | `visualization_msgs/msg/MarkerArray` | `50 Hz` | RViz2 force arrow, contact halo ring, and Newtons readout (`Force Feedback`) |
 
 ### Passive RViz Visualization Hooks (`src/arm_description/rviz/six_dof_arm.rviz`)
 

@@ -32,4 +32,4 @@ if [ -f /ros2_ws/install/setup.bash ]; then
 fi
 set -u
 
-exec ros2 launch teleop_bringup external_sdk.launch.py gui:=true "$@"
+exec ros2 launch teleop_bringup sim_gazebo.launch.py gui:=false rviz:=true enable_external_sdk:=true "$@"

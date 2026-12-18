@@ -6,7 +6,7 @@ from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
 from launch.conditions import IfCondition
-from launch.substitutions import Command, LaunchConfiguration
+from launch.substitutions import Command, LaunchConfiguration, PythonExpression
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 
@@ -21,6 +21,7 @@ def generate_launch_description() -> LaunchDescription:
 
     gui = LaunchConfiguration('gui')
     enable_sim_camera = LaunchConfiguration('enable_sim_camera')
+    enable_interactive_marker = LaunchConfiguration('enable_interactive_marker')
     cmd_port = LaunchConfiguration('cmd_port')
     state_port = LaunchConfiguration('state_port')
     state_rate_hz = LaunchConfiguration('state_rate_hz')
@@ -31,6 +32,7 @@ def generate_launch_description() -> LaunchDescription:
     return LaunchDescription([
         DeclareLaunchArgument('gui', default_value='false'),
         DeclareLaunchArgument('enable_sim_camera', default_value='true'),
+        DeclareLaunchArgument('enable_interactive_marker', default_value='auto'),
         DeclareLaunchArgument('cmd_port', default_value='9000'),
         DeclareLaunchArgument('state_port', default_value='9001'),
         DeclareLaunchArgument('state_rate_hz', default_value='100.0'),
@@ -51,13 +53,23 @@ def generate_launch_description() -> LaunchDescription:
         Node(
             package='controller_manager',
             executable='spawner',
-            arguments=['joint_state_broadcaster', '--controller-manager', '/controller_manager'],
+            arguments=[
+                'joint_state_broadcaster',
+                '--controller-manager', '/controller_manager',
+                '--switch-timeout', '30',
+                '--service-call-timeout', '30',
+            ],
             output='screen',
         ),
         Node(
             package='controller_manager',
             executable='spawner',
-            arguments=['forward_position_controller', '--controller-manager', '/controller_manager'],
+            arguments=[
+                'forward_position_controller',
+                '--controller-manager', '/controller_manager',
+                '--switch-timeout', '30',
+                '--service-call-timeout', '30',
+            ],
             output='screen',
         ),
         Node(
@@ -79,6 +91,23 @@ def generate_launch_description() -> LaunchDescription:
             condition=IfCondition(enable_sim_camera),
             output='screen',
             parameters=[{'rate_hz': 30.0}],
+        ),
+        Node(
+            package='teleop_core',
+            executable='force_feedback_node',
+            name='force_feedback_node',
+            output='screen',
+            parameters=[{'source_mode': 'simulated'}],
+        ),
+        Node(
+            package='teleop_core',
+            executable='interactive_ee_marker_node',
+            name='interactive_ee_marker_node',
+            condition=IfCondition(PythonExpression([
+                "'", enable_interactive_marker, "' == 'true' or ('",
+                enable_interactive_marker, "' == 'auto' and '", gui, "' == 'true')",
+            ])),
+            output='screen',
         ),
         Node(
             package='rviz2',

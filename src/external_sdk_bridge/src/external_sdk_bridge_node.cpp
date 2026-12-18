@@ -21,6 +21,7 @@
 #include "rclcpp/rclcpp.hpp"
 #include "sensor_msgs/msg/joint_state.hpp"
 #include "std_msgs/msg/float64_multi_array.hpp"
+#include "std_msgs/msg/u_int8.hpp"
 
 namespace
 {
@@ -85,8 +86,16 @@ public:
       joint_states_topic, rclcpp::QoS(10),
       std::bind(&ExternalSdkBridgeNode::on_joint_state, this, std::placeholders::_1));
 
+    contact_tau_sub_ = this->create_subscription<std_msgs::msg::Float64MultiArray>(
+      "/ee_contact/tau", rclcpp::QoS(10),
+      std::bind(&ExternalSdkBridgeNode::on_contact_tau, this, std::placeholders::_1));
+
     cmd_pub_ = this->create_publisher<std_msgs::msg::Float64MultiArray>(
       command_topic, rclcpp::QoS(10));
+
+    mode_pub_ = this->create_publisher<std_msgs::msg::UInt8>(
+      "/external_sdk/mode", rclcpp::QoS(1).transient_local());
+    publish_mode(core_->robot_mode());
 
     const auto period_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
       std::chrono::duration<double>(tick_dt_sec_));
@@ -153,12 +162,25 @@ private:
     }
   }
 
+  void on_contact_tau(const std_msgs::msg::Float64MultiArray::SharedPtr msg)
+  {
+    if (msg->data.size() >= playground_sdk::kNumJoints) {
+      for (std::size_t j = 0; j < playground_sdk::kNumJoints; ++j) {
+        if (std::isfinite(msg->data[j])) {
+          contact_tau_[j] = msg->data[j];
+        }
+      }
+      has_contact_tau_ = true;
+    }
+  }
+
   void on_joint_state(const sensor_msgs::msg::JointState::SharedPtr msg)
   {
     std::array<double, playground_sdk::kNumJoints> q{};
     std::array<double, playground_sdk::kNumJoints> dq{};
     std::array<double, playground_sdk::kNumJoints> tau{};
     std::array<bool, playground_sdk::kNumJoints> seen{};
+    bool has_effort = false;
 
     for (std::size_t i = 0; i < msg->name.size(); ++i) {
       for (std::size_t j = 0; j < playground_sdk::kNumJoints; ++j) {
@@ -171,11 +193,16 @@ private:
           }
           if (i < msg->effort.size() && std::isfinite(msg->effort[i])) {
             tau[j] = msg->effort[i];
+            has_effort = true;
           }
           seen[j] = true;
           break;
         }
       }
+    }
+
+    if (!has_effort && has_contact_tau_) {
+      tau = contact_tau_;
     }
 
     const bool all_seen = std::all_of(seen.begin(), seen.end(), [](bool v) { return v; });
@@ -216,11 +243,13 @@ private:
     }
 
     const auto prev_mode = core_->robot_mode();
+    bool accepted_cmd = false;
     if (has_latest_cmd) {
-      core_->on_command(latest_cmd, now_ns, tick_dt_sec_);
+      accepted_cmd = core_->on_command(latest_cmd, now_ns, tick_dt_sec_);
     }
 
-    if (core_->check_watchdog(now_ns)) {
+    const bool watchdog_expired = core_->check_watchdog(now_ns);
+    if (watchdog_expired) {
       RCLCPP_WARN(
         this->get_logger(),
         "External command watchdog expired; holding last valid joint position (IDLE)");
@@ -232,7 +261,22 @@ private:
         "External command rejected: joint limit violation; holding last valid position");
     }
 
-    if (core_->has_joint_state()) {
+    const auto cur_mode = core_->robot_mode();
+    if (cur_mode != last_published_mode_) {
+      publish_mode(cur_mode);
+    }
+
+    // Only drive /forward_position_controller/commands while an external UDP session is
+    // active (or once on transition to IDLE so the arm holds cleanly, then yield when IDLE).
+    const bool transitioned_to_idle =
+      (cur_mode == playground_sdk::RobotMode::IDLE) &&
+      (watchdog_expired ||
+       (accepted_cmd &&
+        latest_cmd.cmd_mode == static_cast<uint8_t>(playground_sdk::CommandMode::HOLD)));
+    const bool should_publish =
+      (cur_mode != playground_sdk::RobotMode::IDLE) || transitioned_to_idle;
+
+    if (should_publish && core_->has_joint_state()) {
       std_msgs::msg::Float64MultiArray cmd_msg;
       const auto & hold = core_->hold_q();
       cmd_msg.data.assign(hold.begin(), hold.end());
@@ -250,16 +294,29 @@ private:
     }
   }
 
+  void publish_mode(playground_sdk::RobotMode mode)
+  {
+    std_msgs::msg::UInt8 msg;
+    msg.data = static_cast<uint8_t>(mode);
+    mode_pub_->publish(msg);
+    last_published_mode_ = mode;
+  }
+
   double rate_hz_{100.0};
   double tick_dt_sec_{0.01};
   int rx_sock_{-1};
   int tx_sock_{-1};
   sockaddr_in state_dest_addr_{};
   uint32_t state_seq_{0U};
+  playground_sdk::RobotMode last_published_mode_{playground_sdk::RobotMode::IDLE};
+  std::array<double, playground_sdk::kNumJoints> contact_tau_{};
+  bool has_contact_tau_{false};
 
   std::unique_ptr<BridgeCore> core_;
   rclcpp::Subscription<sensor_msgs::msg::JointState>::SharedPtr joint_sub_;
+  rclcpp::Subscription<std_msgs::msg::Float64MultiArray>::SharedPtr contact_tau_sub_;
   rclcpp::Publisher<std_msgs::msg::Float64MultiArray>::SharedPtr cmd_pub_;
+  rclcpp::Publisher<std_msgs::msg::UInt8>::SharedPtr mode_pub_;
   rclcpp::TimerBase::SharedPtr timer_;
 };
 

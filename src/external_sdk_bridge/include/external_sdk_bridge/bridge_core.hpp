@@ -95,6 +95,8 @@ public:
       }
 
       case playground_sdk::CommandMode::VELOCITY: {
+        const bool starting_from_idle =
+          (robot_mode_ == playground_sdk::RobotMode::IDLE && has_joint_state_);
         last_seq_ = cmd.seq_num;
         has_seq_ = true;
         last_cmd_ns_ = now_ns;
@@ -106,6 +108,11 @@ public:
           {
             robot_mode_ = playground_sdk::RobotMode::LIMIT_VIOLATION;
             return true;
+          }
+        }
+        if (starting_from_idle) {
+          for (std::size_t i = 0; i < playground_sdk::kNumJoints; ++i) {
+            hold_q_[i] = clamp_joint(i, q_[i]);
           }
         }
         const double clamped_dt = std::max(0.0, dt_sec);

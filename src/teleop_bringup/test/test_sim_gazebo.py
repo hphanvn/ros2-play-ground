@@ -16,6 +16,7 @@ import launch_testing.actions
 import launch_testing.asserts
 import pytest
 import rclpy
+from geometry_msgs.msg import WrenchStamped
 from rosgraph_msgs.msg import Clock
 from sensor_msgs.msg import JointState
 from std_msgs.msg import Float64MultiArray
@@ -49,7 +50,10 @@ def generate_test_description():
     bridge = Node(
         package='ros_gz_bridge',
         executable='parameter_bridge',
-        arguments=['/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock'],
+        arguments=[
+            '/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock',
+            '/ee_wrench@geometry_msgs/msg/WrenchStamped[gz.msgs.Wrench',
+        ],
     )
     spawner_jsb = Node(
         package='controller_manager',
@@ -107,9 +111,11 @@ class TestSimGazebo(unittest.TestCase):
         node = rclpy.create_node('test_sim_gazebo_client')
         clocks = []
         joint_states = []
+        wrenches = []
 
         node.create_subscription(Clock, '/clock', clocks.append, 10)
         node.create_subscription(JointState, '/joint_states', joint_states.append, 10)
+        node.create_subscription(WrenchStamped, '/ee_wrench', wrenches.append, 10)
         fwd_pub = node.create_publisher(Float64MultiArray, '/forward_position_controller/commands', 10)
 
         try:
@@ -141,6 +147,18 @@ class TestSimGazebo(unittest.TestCase):
             self.assertTrue(
                 self._spin_until(node, moved_in_gazebo, timeout_sec=15.0),
                 'Expected joint1 to actuate toward 0.40 rad inside Gazebo Harmonic',
+            )
+            self.assertTrue(
+                self._spin_until(node, lambda: len(wrenches) >= 2, timeout_sec=10.0),
+                'Expected /ee_wrench messages from Gazebo Harmonic ForceTorque sensor',
+            )
+            latest_w = wrenches[-1].wrench
+            self.assertTrue(
+                all(math.isfinite(v) for v in (
+                    latest_w.force.x, latest_w.force.y, latest_w.force.z,
+                    latest_w.torque.x, latest_w.torque.y, latest_w.torque.z,
+                )),
+                'Expected finite /ee_wrench force and torque values',
             )
         finally:
             node.destroy_node()

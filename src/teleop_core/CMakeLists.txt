@@ -18,9 +18,11 @@ find_package(rclcpp_components REQUIRED)
 find_package(rclcpp_lifecycle REQUIRED)
 find_package(lifecycle_msgs REQUIRED)
 find_package(geometry_msgs REQUIRED)
+find_package(interactive_markers REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(std_msgs REQUIRED)
 find_package(teleop_msgs REQUIRED)
+find_package(visualization_msgs REQUIRED)
 
 add_library(teleop_safety_lib
   src/safety_filter.cpp
@@ -80,6 +82,44 @@ ament_target_dependencies(cartesian_ik_node
   std_msgs
 )
 
+add_executable(interactive_ee_marker_node
+  src/interactive_ee_marker_node.cpp
+)
+target_link_libraries(interactive_ee_marker_node
+  teleop_kinematics_lib
+)
+ament_target_dependencies(interactive_ee_marker_node
+  rclcpp
+  interactive_markers
+  visualization_msgs
+  geometry_msgs
+  sensor_msgs
+  std_msgs
+)
+
+add_executable(force_feedback_node
+  src/force_feedback_node.cpp
+)
+target_link_libraries(force_feedback_node
+  teleop_kinematics_lib
+)
+ament_target_dependencies(force_feedback_node
+  rclcpp
+  geometry_msgs
+  sensor_msgs
+  std_msgs
+  visualization_msgs
+)
+
+add_executable(gazebo_scene_markers_node
+  src/gazebo_scene_markers_node.cpp
+)
+ament_target_dependencies(gazebo_scene_markers_node
+  rclcpp
+  geometry_msgs
+  visualization_msgs
+)
+
 add_executable(rt_bridge_node
   src/rt_bridge_node.cpp
 )
@@ -119,6 +159,9 @@ install(TARGETS
   qos_receiver_node
   safety_controller_node
   cartesian_ik_node
+  interactive_ee_marker_node
+  force_feedback_node
+  gazebo_scene_markers_node
   rt_bridge_node
   ARCHIVE DESTINATION lib
   LIBRARY DESTINATION lib
@@ -137,6 +180,12 @@ if(BUILD_TESTING)
 
   ament_add_gtest(test_arm_kinematics test/test_arm_kinematics.cpp)
   target_link_libraries(test_arm_kinematics teleop_kinematics_lib)
+
+  ament_add_gtest(test_pose_tracking_ik test/test_pose_tracking_ik.cpp)
+  target_link_libraries(test_pose_tracking_ik teleop_kinematics_lib)
+
+  ament_add_gtest(test_contact_model test/test_contact_model.cpp)
+  target_link_libraries(test_contact_model teleop_kinematics_lib)
 
   ament_add_gtest(test_spsc_ring_buffer test/test_spsc_ring_buffer.cpp)
   target_include_directories(test_spsc_ring_buffer PRIVATE

@@ -114,6 +114,53 @@ Visualization Manager:
         Reliability Policy: Reliable
         Value: /external_teleop/status_text
       Value: true
+    - Class: rviz_default_plugins/InteractiveMarkers
+      Enable Transparency: true
+      Enabled: true
+      Interactive Markers Namespace: /ee_interactive_marker
+      Name: Arm Mouse Control
+      Show Axes: false
+      Show Descriptions: false
+      Show Visual Aids: true
+      Value: true
+    - Class: rviz_default_plugins/MarkerArray
+      Enabled: true
+      Name: Live Physics Scene
+      Namespaces: {}
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /scene/markers
+      Value: true
+    - Class: rviz_default_plugins/MarkerArray
+      Enabled: true
+      Name: Force Feedback
+      Namespaces: {}
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /ee_contact/markers
+      Value: true
+    - Accept Invalid Values: true
+      Class: rviz_default_plugins/Wrench
+      Enabled: false
+      Force Arrow Scale: 0.02
+      Force Color: 255; 170; 30
+      History Length: 1
+      Name: Wrist Wrench
+      Torque Arrow Scale: 0.05
+      Torque Color: 90; 210; 255
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /ee_wrench
+      Value: false
   Enabled: true
   Global Options:
     Background Color: 18; 22; 30
