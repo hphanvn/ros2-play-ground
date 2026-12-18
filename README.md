@@ -163,3 +163,5 @@ Each lab in **[`LEARNING_GUIDE.md`](LEARNING_GUIDE.md)** takes 20–30 minutes a
 | `make clean` | Remove `build/`, `install/`, and `log/` |
 | `make lab1` .. `make lab6` | Launch Lab 1 through Lab 6 (`GUI=1` / `WSLG=1` / `HEADLESS=1`) |
 | `make sim` | Launch 3D Gazebo Harmonic physics + rendered wrist camera + RViz2 (`GUI=1` / `WSLG=1`) |
+| `make tutorial` | Launch the unified zero-to-advanced Web Learning Studio (from `../rt-teleop/tutorial/`) |
+| `make tutorial-cli` | Launch the live 8-mission CLI `--tutorial` HUD across both repositories |

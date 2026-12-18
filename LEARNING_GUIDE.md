@@ -2,6 +2,8 @@
 
 Six focused 20–30 minute labs taking you from DDS pub/sub fundamentals up to `ros2_control`, lock-free 1 kHz real-time loops, zero-copy intra-process composition, and MCAP episode capture.
 
+> **Unified Zero-to-Advanced Tutorial Studio:** Want interactive algorithm visualizers, math derivations, and a guided 8-mission CLI walkthrough covering **both** `ros2-play-ground` and `rt-teleop`? Run `make tutorial` (Web Learning Studio, or open `../rt-teleop/tutorial/index.html`) or `make tutorial-cli WSLG=1` (live CLI HUD).
+
 ## How to Run Multi-Terminal Labs
 
 Every container shares `ROS_DOMAIN_ID=42` (`network_mode: host`, `ipc: host`). For each lab:

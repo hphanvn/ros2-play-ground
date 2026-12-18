@@ -20,6 +20,7 @@ endif
 
 COMPOSE := docker compose $(COMPOSE_FILES)
 IN_CONTAINER := $(wildcard /.dockerenv)
+RT_TELEOP_DIR ?= ../rt-teleop
 
 ifeq ($(IN_CONTAINER),)
 define RUN_IN_WS
@@ -32,7 +33,7 @@ endef
 endif
 
 .DEFAULT_GOAL := help
-.PHONY: help build-img shell build test clean lab1 lab2 lab3 lab4 lab5 lab6 sim external-sdk
+.PHONY: help build-img shell build test clean lab1 lab2 lab3 lab4 lab5 lab6 sim external-sdk tutorial tutorial-cli
 
 help:
 	@echo "ros2_teleop_playground targets:"
@@ -44,6 +45,8 @@ help:
 	@echo "  make lab1 .. lab6     Launch Lab 1 through Lab 6"
 	@echo "  make sim              Launch 3D Gazebo Harmonic physics + wrist camera simulation"
 	@echo "  make external-sdk     Launch standalone ros2_control + UDP external SDK bridge"
+	@echo "  make tutorial         Launch unified Web Learning Studio (requires ../rt-teleop)"
+	@echo "  make tutorial-cli     Launch live 8-mission CLI tutorial across both repos"
 	@echo ""
 	@echo "GUI flags (default is headless):"
 	@echo "  GUI=1                 Enable Ubuntu Linux X11 forwarding (run 'xhost +local:docker' first)"
@@ -88,3 +91,17 @@ sim:
 
 external-sdk:
 	$(call RUN_IN_WS,ros2 launch teleop_bringup external_sdk.launch.py gui:=$(LAUNCH_GUI))
+
+tutorial:
+	@if [ ! -f "$(RT_TELEOP_DIR)/tutorial/start_tutorial.sh" ]; then \
+		echo "Missing $(RT_TELEOP_DIR)/tutorial/start_tutorial.sh (override with RT_TELEOP_DIR=<path>)."; \
+		exit 1; \
+	fi
+	bash "$(RT_TELEOP_DIR)/tutorial/start_tutorial.sh"
+
+tutorial-cli:
+	@if [ ! -f "$(RT_TELEOP_DIR)/demo/run_demo.sh" ]; then \
+		echo "Missing $(RT_TELEOP_DIR)/demo/run_demo.sh (override with RT_TELEOP_DIR=<path>)."; \
+		exit 1; \
+	fi
+	bash "$(RT_TELEOP_DIR)/demo/run_demo.sh" --playground-dir "$(CURDIR)" --tutorial $(if $(filter 1,$(GUI)),--gui,$(if $(filter 1,$(WSLG)),--wslg,))
